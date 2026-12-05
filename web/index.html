@@ -666,7 +666,7 @@ function renderSchedules() {
   $('schedList').innerHTML = list.map((s, i) => `<div class="sched ${S.active_schedule === s.id ? 'live' : ''}">
     <div><b>${esc(s.name)}</b>${S.active_schedule === s.id ? ' <span class="muted">(läuft)</span>' : ''}<br>
     <span class="muted">${esc(s.start)} bis ${esc(s.end)}, ${s.days.length === 7 ? 'täglich' : s.days.map(d => DAYS[d]).join(' ')}, ${esc(s.preset)}</span></div>
-    <div class="row" style="margin:0"><input type="checkbox" data-st="${i}" ${s.enabled ? 'checked' : ''} title="Aktiv">
+    <div class="row" style="margin:0"><label class="row muted" style="margin:0;gap:4px"><input type="checkbox" data-st="${i}" ${s.enabled ? 'checked' : ''}>Aktiv</label>
     <button class="sm" data-se="${i}">Bearbeiten</button><button class="sm danger" data-sd="${i}">Löschen</button></div></div>`).join('') || '<p class="muted">Keine Zeitpläne.</p>';
 }
 $('schedList').onclick = e => {

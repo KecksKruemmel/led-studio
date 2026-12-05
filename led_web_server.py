@@ -2141,6 +2141,7 @@ def make_handler(app):
 
 
 def run_server():
+    os.makedirs(DATA_DIR, exist_ok=True)
     setup_logging()
     app = LedWebServerApp()
     port = int(os.environ.get("LED_PORT") or app.store.data["smart_features"].get("api_port", 8765))
