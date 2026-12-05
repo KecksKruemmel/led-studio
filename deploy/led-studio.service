@@ -1,0 +1,13 @@
+[Unit]
+Description=LED Studio
+After=network-online.target bluetooth.target
+
+[Service]
+User=pi
+WorkingDirectory=/opt/led-studio
+ExecStart=/opt/led-studio/venv/bin/python /opt/led-studio/led_web_server.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

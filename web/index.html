@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LED Studio</title>
+<style>
+:root {
+  --bg: #f4f4f2; --surface: #ffffff; --line: #d9d9d4; --text: #1d1d1b; --muted: #6b6b66;
+  --accent: #2f6fed; --accent-text: #ffffff; --ok: #1f8a4c; --err: #c0392b; --field: #ffffff; --hover: #ececE8;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #17171a; --surface: #1f1f23; --line: #34343a; --text: #e8e8e4; --muted: #9a9a94;
+  --ok: #4cc27f; --err: #ef6b5c; --field: #16161a; --hover: #2a2a30;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17171a; --surface: #1f1f23; --line: #34343a; --text: #e8e8e4; --muted: #9a9a94;
+    --ok: #4cc27f; --err: #ef6b5c; --field: #16161a; --hover: #2a2a30;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, "Segoe UI", sans-serif; padding: 0 16px 60px; overflow-x: hidden; }
+.wrap { max-width: 1180px; margin: 0 auto; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 14px 0 0; }
+h1 { font-size: 17px; font-weight: 600; }
+.status { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+.status b { font-weight: 600; color: var(--text); }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--err); margin-right: 5px; }
+.dot.on { background: var(--ok); }
+.dot.wait { background: #d99a1e; animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+nav { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); margin-top: 12px; }
+nav button { flex: none; background: none; border: none; border-bottom: 2px solid transparent; color: var(--muted); padding: 9px 14px; font: inherit; cursor: pointer; }
+nav button:hover { color: var(--text); }
+nav button.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+.panel { display: none; gap: 16px; padding-top: 16px; }
+.panel.active { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); align-items: start; }
+@media (max-width: 860px) { .panel.active { grid-template-columns: minmax(0, 1fr); } #tab-control > .col:last-child { order: -1; } }
+.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px; min-width: 0; }
+.card h2 { font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+.card h2 small { font-weight: 400; color: var(--muted); }
+button, .btn { font: inherit; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 6px 12px; cursor: pointer; text-decoration: none; display: inline-block; }
+button:hover, .btn:hover { background: var(--hover); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+button.primary:hover { filter: brightness(1.08); }
+button.danger { color: var(--err); }
+button.sm { padding: 3px 8px; font-size: 12px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.row + .row, .row + .field, .field + .row { margin-top: 8px; }
+.grow { flex: 1; min-width: 0; }
+.muted { color: var(--muted); font-size: 13px; }
+input[type=text], input[type=number], input[type=time], input[type=password], select {
+  font: inherit; background: var(--field); color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 6px 8px; max-width: 100%;
+}
+input:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+input.w, select.w { width: 100%; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+input[type=color] { width: 36px; height: 30px; padding: 1px; border: 1px solid var(--line); border-radius: 5px; background: var(--field); cursor: pointer; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.field:last-child { border-bottom: none; }
+.field > span small { display: block; color: var(--muted); font-size: 12px; }
+.field input[type=number] { width: 84px; }
+.preview { background: #050505; border-radius: 4px; padding: 10px; }
+.screen { position: relative; margin: 0 auto; max-width: 100%; }
+.screen img { display: block; width: 100%; image-rendering: pixelated; }
+.screen::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(to right, #050505 var(--gap, 1px), transparent var(--gap, 1px)), linear-gradient(to bottom, #050505 var(--gap, 1px), transparent var(--gap, 1px));
+  background-size: var(--px, 8px) var(--px, 8px); }
+.preview-meta { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; }
+.swatch { height: 34px; border-radius: 4px; border: 1px solid rgba(0,0,0,.25); cursor: pointer; font-size: 12px; display: flex; align-items: flex-end; padding: 2px 5px; color: #111; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag { padding: 3px 9px; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; font-size: 12px; background: var(--surface); }
+.tag:hover { background: var(--hover); }
+.tag.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px; margin-top: 10px; }
+.preset { position: relative; display: block; padding: 8px 10px; border: 1px solid var(--line); border-radius: 5px; cursor: pointer; min-width: 0; }
+.preset .sub { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; padding-left: 18px; }
+.preset:hover { background: var(--hover); }
+.preset.cur { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.preset .n { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.preset .n span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc { flex: none; width: 10px; height: 10px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(128,128,128,.5); }
+.icons { position: absolute; top: 4px; right: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; color: var(--muted); white-space: nowrap; display: none; font-size: 12px; padding: 1px 2px; }
+.preset:hover .icons, .preset:focus-within .icons { display: block; }
+@media (hover: none) { .icons { display: block; } }
+.icons span { padding: 0 4px; cursor: pointer; }
+.icons span:hover { color: var(--text); }
+.log { height: 170px; overflow-y: auto; background: var(--field); border: 1px solid var(--line); border-radius: 5px; padding: 8px; font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--muted); }
+.log .ok { color: var(--ok); } .log .err { color: var(--err); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { color: var(--muted); font-weight: 500; font-size: 12px; }
+.sched { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.sched.live { box-shadow: inset 3px 0 0 var(--ok); padding-left: 10px; }
+.bar { height: 4px; background: var(--line); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+.bar div { height: 100%; background: var(--accent); transition: width 1s linear; }
+pre { background: var(--field); border: 1px solid var(--line); border-radius: 5px; padding: 9px; font: 12px/1.5 ui-monospace, Consolas, monospace; overflow-x: auto; }
+.pick { max-height: 230px; overflow-y: auto; border: 1px solid var(--line); border-radius: 5px; padding: 4px; }
+.pick label { display: flex; align-items: center; gap: 8px; padding: 4px 6px; cursor: pointer; }
+.modal { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.45); padding: 16px; overflow-y: auto; }
+.modal.open { display: flex; }
+.modal .card { width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto; }
+.modal label.l { display: block; color: var(--muted); font-size: 12px; margin: 8px 0 3px; }
+#toasts { position: fixed; right: 14px; bottom: 14px; z-index: 80; display: flex; flex-direction: column; gap: 6px; max-width: calc(100vw - 28px); }
+.toast { background: var(--text); color: var(--bg); padding: 8px 12px; border-radius: 5px; font-size: 13px; }
+.toast.err { background: var(--err); color: #fff; }
+.savebar { position: sticky; bottom: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="brand">LED Studio</h1>
+    <div class="status">
+      <span><i class="dot" id="connDot"></i><b id="connTxt">Display getrennt</b></span>
+      <span id="nightTxt" hidden>Nachtmodus</span>
+      <span id="teleTxt">CPU 0%</span>
+    </div>
+  </header>
+  <nav id="tabs">
+    <button class="active" data-tab="control">Steuerung</button>
+    <button data-tab="auto">Zeitpläne</button>
+    <button data-tab="live">Live-Regeln</button>
+    <button data-tab="settings">Einstellungen</button>
+    <button data-tab="system">System</button>
+  </nav>
+
+  <section id="tab-control" class="panel active">
+    <div class="col">
+      <div class="card">
+        <h2>Schnellsteuerung</h2>
+        <div class="row">
+          <button id="liveBtn" class="grow">Live-Erkennung</button>
+          <button id="alertBtn">Alarm</button>
+        </div>
+        <div class="row" style="justify-content:space-between;margin-top:12px"><span class="muted">Helligkeit</span><b id="briVal">65%</b></div>
+        <input type="range" id="briSlider" min="5" max="100" value="65">
+        <div class="row" style="margin-top:10px">
+          <button class="grow" id="allOn">Alles an</button>
+          <button class="grow" id="allOff">Alles aus</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Timer</h2>
+        <div class="row">
+          <input type="text" id="timerPrefix" class="grow" placeholder="Text vor der Zeit">
+          <input type="number" id="timerMins" min="1" max="1440" style="width:70px">
+          <span class="muted">Min</span>
+        </div>
+        <div class="tags" style="margin-top:8px" id="timerChips"></div>
+        <div class="row">
+          <button class="primary grow" id="timerStart">Starten</button>
+          <button id="timerStop">Stopp</button>
+        </div>
+        <div id="timerBox" hidden>
+          <div class="row" style="justify-content:space-between;margin-top:10px"><span class="muted">Restzeit</span><b id="timerLeft">00:00</b></div>
+          <div class="bar"><div id="timerBar"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Protokoll</h2>
+        <div id="logBox" class="log"></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><h2 style="margin:0">Anzeige</h2><span id="activeTitle" class="muted"></span></div>
+        <div class="preview" style="margin-top:8px"><div class="screen" id="screen"><img id="preview" alt="Vorschau"></div></div>
+        <div class="preview-meta"><span id="metaMode"></span><span id="metaSize"></span></div>
+      </div>
+      <div class="card">
+        <h2>Farbe</h2>
+        <div class="swatches" id="quickColors"></div>
+        <div class="row"><span class="muted">Eigene Farbe</span><input type="color" id="customColor" value="#ff8a3d"></div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2 style="margin:0">Presets</h2>
+          <div class="row" style="margin:0"><button class="sm" id="presetNew">Neu</button><button class="sm" id="presetFromCur">Aktuelle Anzeige speichern</button></div>
+        </div>
+        <input type="text" id="presetSearch" class="w" placeholder="Suchen" style="margin-top:10px">
+        <div class="tags" id="catTabs" style="margin-top:8px"></div>
+        <div class="presets" id="presetGrid"></div>
+      </div>
+      <div class="card">
+        <h2>Text und Animation</h2>
+        <div class="row">
+          <select id="animSelect" class="grow"></select>
+          <select id="iconSelect"></select>
+        </div>
+        <div class="row">
+          <input type="text" id="manualText" class="grow" maxlength="200" placeholder="Text, z. B. BITTE ANKLOPFEN oder {time}">
+          <button class="primary" id="textSend">Anzeigen</button>
+        </div>
+        <div class="tags" style="margin-top:8px" id="phChips"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-auto" class="panel">
+    <div class="col">
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><h2 style="margin:0">Zeitpläne</h2><button class="sm primary" id="schedNew">Neu</button></div>
+        <p class="muted" style="margin:8px 0">Im Zeitfenster wird das Preset gesetzt. Danach läuft wieder die Live-Erkennung.</p>
+        <div id="schedList"></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h2>Playlist</h2>
+        <p class="muted" style="margin-bottom:8px">Wechselt der Reihe nach durch die gewählten Presets. Eine manuelle Auswahl oder der Timer beendet sie.</p>
+        <div class="pick" id="plPick"></div>
+        <div class="row">
+          <span class="muted">Wechsel alle</span>
+          <input type="number" id="plInterval" min="5" max="3600" style="width:80px">
+          <span class="muted">Sekunden</span>
+        </div>
+        <div class="row">
+          <button class="primary" id="plStart">Starten</button>
+          <button id="plStop">Stoppen</button>
+          <span class="muted" id="plState"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-live" class="panel">
+    <div class="col">
+      <div class="card">
+        <h2>Kombination und Fallback</h2>
+        <label class="field"><span>Mehrere Programme verbinden</span><input type="checkbox" id="combineChk"></label>
+        <label class="field"><span>Verbinder</span><input type="text" id="joinSep" style="width:110px"></label>
+        <label class="field"><span>Text, wenn nichts läuft</span><input type="text" id="fbText" style="width:150px"></label>
+        <label class="field"><span>Farbe</span><input type="color" id="fbColor"></label>
+      </div>
+      <div class="card">
+        <h2>Prozess als Regel</h2>
+        <div class="row">
+          <select id="procSel" class="grow"></select>
+          <button id="procRefresh">Liste laden</button>
+        </div>
+        <div class="row">
+          <input type="text" id="ruleText" class="grow" placeholder="Anzeigetext">
+          <input type="color" id="ruleColor" value="#ff8a3d">
+        </div>
+        <button class="primary" style="width:100%;margin-top:8px" id="ruleAdd">Regel speichern</button>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h2>Regeln</h2>
+        <div style="overflow-x:auto">
+          <table><thead><tr><th>Name</th><th>Muster</th><th>Anzeigetext</th><th>Farbe</th><th></th></tr></thead><tbody id="rulesBody"></tbody></table>
+        </div>
+        <p class="muted" style="margin-top:8px">Ein Rechner im Netz kann seinen Status an <code>/api/pc_status</code> senden.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-settings" class="panel">
+    <div class="col">
+      <div class="card">
+        <h2>Display</h2>
+        <p id="savedDisplay" class="muted" style="margin-bottom:8px"></p>
+        <div class="row"><button class="grow" id="scanDisplay">Suchen</button><button class="primary grow" id="connBtn">Verbinden</button></div>
+        <select id="bleDisplay" size="4" class="w" style="margin-top:8px"></select>
+        <label class="field"><span>Beim Start verbinden</span><input type="checkbox" data-k="display.auto_connect"></label>
+        <label class="field"><span>Breite in Pixel</span><input type="number" data-k="display.width" min="8" max="256"></label>
+        <label class="field"><span>Höhe in Pixel</span><input type="number" data-k="display.height" min="8" max="128"></label>
+        <label class="field"><span>Umlaute ersetzen<small>ä wird ae</small></span><input type="checkbox" data-k="display.ascii_umlauts"></label>
+      </div>
+      <div class="card">
+        <h2>Schrift und Lauftext</h2>
+        <label class="field"><span>Schrift</span><select data-k="appearance.font_name" id="fontSel"></select></label>
+        <label class="field"><span>Schriftgröße</span><input type="number" data-k="appearance.font_size" min="7" max="24"></label>
+        <label class="field"><span>Tempo</span><input type="number" data-k="appearance.speed" min="10" max="100"></label>
+        <label class="field"><span>Laufrichtung</span><select data-k="behavior.scroll_dir"><option value="left">Nach links</option><option value="right">Nach rechts</option></select></label>
+        <label class="field"><span>Alles in Großbuchstaben</span><input type="checkbox" data-k="behavior.uppercase"></label>
+      </div>
+      <div class="card">
+        <h2>Verhalten</h2>
+        <label class="field"><span>Nach dem Start<small>Was der Server beim Hochfahren zeigt</small></span><select data-k="behavior.startup"><option value="last">Letzte Anzeige</option><option value="live">Live-Erkennung</option></select></label>
+        <label class="field"><span>Rechner-Status gilt für<small>Sekunden ohne neues Signal</small></span><input type="number" data-k="behavior.remote_timeout" min="3" max="120"></label>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h2>Timer und Alarm</h2>
+        <label class="field"><span>Timer-Text</span><input type="text" data-k="timer.prefix" style="width:150px"></label>
+        <label class="field"><span>Standarddauer in Minuten</span><input type="number" data-k="timer.default_minutes" min="1" max="1440"></label>
+        <label class="field"><span>Timer-Farbe</span><input type="color" data-k="timer.color"></label>
+        <label class="field"><span>Text bei Ablauf</span><input type="text" data-k="timer.finish_text" style="width:150px"></label>
+        <label class="field"><span>Farbe bei Ablauf</span><input type="color" data-k="timer.finish_color"></label>
+        <label class="field"><span>Danach</span><select data-k="timer.after"><option value="live">Live-Erkennung</option><option value="keep">Anzeige behalten</option></select></label>
+        <label class="field"><span>Alarm-Text</span><input type="text" data-k="alert.text" style="width:150px"></label>
+        <label class="field"><span>Anzahl Blinker</span><input type="number" data-k="alert.flashes" min="1" max="30"></label>
+        <label class="field"><span>Abstand in Sekunden</span><input type="number" data-k="alert.interval" min="0.2" max="5" step="0.05"></label>
+        <label class="field"><span>Alarm-Farben</span><span class="row" style="margin:0"><input type="color" data-k="alert.color_a"><input type="color" data-k="alert.color_b"></span></label>
+      </div>
+      <div class="card">
+        <h2>Nachtmodus</h2>
+        <label class="field"><span>Aktiv</span><input type="checkbox" data-k="smart_features.night_mode_enabled"></label>
+        <label class="field"><span>Beginn, Uhr</span><input type="number" data-k="smart_features.night_start_hour" min="0" max="23"></label>
+        <label class="field"><span>Ende, Uhr</span><input type="number" data-k="smart_features.night_end_hour" min="0" max="23"></label>
+        <label class="field"><span>Helligkeit in Prozent</span><input type="number" data-k="smart_features.night_brightness" min="5" max="50"></label>
+        <label class="field"><span>Wandlicht nachts aus</span><input type="checkbox" data-k="smart_features.night_wall_off"></label>
+      </div>
+      <div class="card">
+        <h2>Wandlicht</h2>
+        <label class="field"><span>Farbe des Displays übernehmen</span><input type="checkbox" data-k="wall_light.enabled"></label>
+        <label class="field"><span>Typ</span><select data-k="wall_light.type"><option value="ble">Bluetooth-Streifen</option><option value="govee">Govee (WLAN)</option><option value="wled">WLED (WLAN)</option></select></label>
+        <label class="field"><span>Bluetooth-Adresse</span><input type="text" id="wlMac" data-k="wall_light.ble_mac" style="width:150px"></label>
+        <label class="field"><span>IP-Adresse</span><input type="text" data-k="wall_light.ip_address" style="width:150px"></label>
+        <label class="field"><span>Helligkeit in Prozent</span><input type="number" data-k="wall_light.brightness" min="5" max="100"></label>
+        <div class="row"><button id="scanWall">Bluetooth suchen</button><button id="wlTest">Testfarbe senden</button></div>
+        <select id="bleWall" size="3" class="w" style="margin-top:8px"></select>
+      </div>
+      <div class="card">
+        <h2>Minecraft-Status</h2>
+        <label class="field"><span>Spielerzahl abfragen<small>Platzhalter {mc_online}</small></span><input type="checkbox" data-k="smart_features.mc_enabled"></label>
+        <label class="field"><span>Server</span><input type="text" data-k="smart_features.mc_server_host" style="width:170px" placeholder="host:25565"></label>
+        <label class="field"><span>Abfrage alle, Sekunden</span><input type="number" data-k="smart_features.mc_interval" min="10" max="600"></label>
+      </div>
+      <div class="card">
+        <h2>Wetter <small>Open-Meteo, ohne Konto</small></h2>
+        <label class="field"><span>Wetter abrufen<small>Platzhalter {temp} und {weather}</small></span><input type="checkbox" data-k="weather.enabled"></label>
+        <label class="field"><span>Breitengrad</span><input type="number" data-k="weather.lat" min="-90" max="90" step="0.01"></label>
+        <label class="field"><span>Längengrad</span><input type="number" data-k="weather.lon" min="-180" max="180" step="0.01"></label>
+        <label class="field"><span>Abruf alle, Minuten</span><input type="number" data-k="weather.interval" min="10" max="180"></label>
+      </div>
+      <div class="card">
+        <h2>Oberfläche und Netzwerk</h2>
+        <label class="field"><span>Titel</span><input type="text" data-k="ui.title" style="width:150px"></label>
+        <label class="field"><span>Design</span><select data-k="ui.theme"><option value="auto">System</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>
+        <label class="field"><span>Akzentfarbe</span><input type="color" data-k="ui.accent"></label>
+        <label class="field"><span>Port<small>Gilt nach einem Neustart</small></span><input type="number" data-k="smart_features.api_port" min="1024" max="65535"></label>
+      </div>
+    </div>
+    <div class="savebar">
+      <span class="muted" id="dirtyTxt">Keine Änderungen</span>
+      <div class="row" style="margin:0"><button id="revertBtn">Verwerfen</button><button class="primary" id="saveAll">Speichern</button></div>
+    </div>
+  </section>
+
+  <section id="tab-system" class="panel">
+    <div class="col">
+      <div class="card">
+        <h2>Zugriffsschutz</h2>
+        <p class="muted" id="tokenState"></p>
+        <div class="row"><button class="primary" id="tokenNew">Token erzeugen</button><button class="danger" id="tokenClear">Schutz aus</button></div>
+        <div id="tokenShow" hidden style="margin-top:8px"><p class="muted">Token, nur jetzt sichtbar:</p><pre id="tokenVal"></pre></div>
+        <p class="muted" style="margin-top:8px">Mit Token brauchen Aufrufe den Header <code>X-Token</code> oder <code>?token=</code>.</p>
+      </div>
+      <div class="card">
+        <h2>Server</h2>
+        <p class="muted" id="sysInfo" style="margin-bottom:8px"></p>
+        <div class="row">
+          <a class="btn" id="exportBtn" href="/api/export">Presets exportieren</a>
+          <button id="importBtn">Importieren</button>
+          <input type="file" id="importFile" accept="application/json" hidden>
+        </div>
+        <div class="row">
+          <button class="danger" id="resetPresets">Presets zurücksetzen</button>
+          <button class="danger" id="restartBtn">Neu starten</button>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card"><h2>Steuerung per HTTP</h2><pre id="apiDoc"></pre></div>
+      <div class="card"><h2>Home Assistant</h2><pre id="haDoc"></pre></div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><h2 style="margin:0">Log-Datei</h2><button class="sm" id="logLoad">Laden</button></div>
+        <pre id="logFile" style="max-height:240px;overflow:auto;margin-top:8px">Noch nicht geladen.</pre>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="authModal"><div class="card">
+  <h2>Zugriff geschützt</h2>
+  <input type="password" id="authInput" class="w" placeholder="Token">
+  <button class="primary" style="width:100%;margin-top:10px" id="authOk">Anmelden</button>
+</div></div>
+
+<div class="modal" id="presetModal"><div class="card">
+  <h2 id="pmTitle">Preset</h2>
+  <label class="l">Name</label><input type="text" id="pmLabel" class="w" maxlength="40">
+  <label class="l">Text</label><input type="text" id="pmText" class="w" maxlength="200">
+  <label class="l">Kategorie</label><input type="text" id="pmCat" class="w" maxlength="30" list="catList"><datalist id="catList"></datalist>
+  <div class="row" style="margin-top:10px"><select id="pmMode" class="grow"></select><select id="pmIcon"></select><input type="color" id="pmColor"></div>
+  <div class="row" style="margin-top:14px;justify-content:flex-end"><button data-close>Abbrechen</button><button class="primary" id="pmSave">Speichern</button></div>
+</div></div>
+
+<div class="modal" id="schedModal"><div class="card">
+  <h2>Zeitplan</h2>
+  <label class="l">Name</label><input type="text" id="smName" class="w" maxlength="40">
+  <label class="l">Preset</label><select id="smPreset" class="w"></select>
+  <div class="row" style="margin-top:10px"><span class="muted">von</span><input type="time" id="smStart"><span class="muted">bis</span><input type="time" id="smEnd"></div>
+  <label class="l">Tage</label><div class="tags" id="smDays"></div>
+  <div class="row" style="margin-top:14px;justify-content:flex-end"><button data-close>Abbrechen</button><button class="primary" id="smSave">Speichern</button></div>
+</div></div>
+
+<div class="modal" id="confirmModal"><div class="card">
+  <h2 id="cfTitle"></h2>
+  <p id="cfText" class="muted"></p>
+  <div class="row" style="margin-top:14px;justify-content:flex-end"><button data-close>Abbrechen</button><button class="danger" id="cfOk">Bestätigen</button></div>
+</div></div>
+
+<div id="toasts"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const QUICK = [['Orange','#ff8a3d'],['Rot','#ff3b3b'],['Grün','#3ddc84'],['Cyan','#3dd6ff'],['Blau','#3d7bff'],['Lila','#9b5cff'],['Pink','#ff5cc8'],['Weiß','#ffffff']];
+const PLACEHOLDERS = ['{time}','{date}','{weekday}','{temp}','{weather}','{cpu}','{mc_online}','{countdown}','{uptime}'];
+const DAYS = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+let S = null, cat = 'Alle', token = '', editIdx = -1, editSched = null, sig = {}, lastPreview = -1, authShown = false, dirty = false, timerTotal = 0;
+try { token = localStorage.getItem('led_token') || ''; } catch (e) {}
+
+function toast(msg, err) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (err ? ' err' : '');
+  t.textContent = msg;
+  $('toasts').appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+async function api(path, opts = {}) {
+  const headers = Object.assign({'Content-Type': 'application/json'}, token ? {'X-Token': token} : {});
+  const res = await fetch(path, Object.assign({headers}, opts));
+  if (res.status === 401) { showAuth(); throw new Error('unauthorized'); }
+  return res;
+}
+
+async function act(action, payload = {}, okMsg) {
+  try {
+    const res = await api('/api/action', {method: 'POST', body: JSON.stringify({action, ...payload})});
+    const data = await res.json();
+    if (data.ok === false) toast(data.error || 'Fehlgeschlagen', true);
+    else if (okMsg) toast(okMsg);
+    setTimeout(refresh, 150);
+    return data;
+  } catch (e) {
+    if (e.message !== 'unauthorized') toast('Server nicht erreichbar', true);
+    return {};
+  }
+}
+
+function showAuth() {
+  if (authShown) return;
+  authShown = true;
+  $('authModal').classList.add('open');
+  $('authInput').focus();
+}
+$('authOk').onclick = () => {
+  token = $('authInput').value.trim();
+  try { localStorage.setItem('led_token', token); } catch (e) {}
+  $('authModal').classList.remove('open');
+  authShown = false;
+  lastPreview = -1;
+  refresh();
+};
+$('authInput').onkeydown = e => { if (e.key === 'Enter') $('authOk').click(); };
+
+const openModal = id => $(id).classList.add('open');
+document.querySelectorAll('.modal [data-close]').forEach(b => b.onclick = () => b.closest('.modal').classList.remove('open'));
+function confirmBox(title, text, fn) {
+  $('cfTitle').textContent = title;
+  $('cfText').textContent = text;
+  openModal('confirmModal');
+  $('cfOk').onclick = () => { $('confirmModal').classList.remove('open'); fn(); };
+}
+
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#tabs button,.panel').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  $('tab-' + b.dataset.tab).classList.add('active');
+  if (b.dataset.tab === 'live') refreshProcs();
+  try { localStorage.setItem('led_tab', b.dataset.tab); } catch (e) {}
+});
+
+function setVal(el, v) {
+  if (typeof el === 'string') el = $(el);
+  if (!el || document.activeElement === el) return;
+  if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? '';
+}
+function changed(key, value) {
+  const s = JSON.stringify(value);
+  if (sig[key] === s) return false;
+  sig[key] = s;
+  return true;
+}
+const getPath = path => path.split('.').reduce((o, k) => o?.[k], S.settings);
+
+function applyTheme(ui) {
+  const root = document.documentElement;
+  if (ui.theme === 'light' || ui.theme === 'dark') root.dataset.theme = ui.theme; else delete root.dataset.theme;
+  root.style.setProperty('--accent', ui.accent);
+  const c = ui.accent.slice(1), lum = (parseInt(c.slice(0, 2), 16) * 299 + parseInt(c.slice(2, 4), 16) * 587 + parseInt(c.slice(4, 6), 16) * 114) / 1000;
+  root.style.setProperty('--accent-text', lum > 160 ? '#111111' : '#ffffff');
+  $('brand').textContent = ui.title || 'LED Studio';
+  document.title = ui.title || 'LED Studio';
+}
+
+function renderStatic() {
+  $('quickColors').innerHTML = QUICK.map(([n, h]) => `<div class="swatch" style="background:${h}" data-c="${h}" title="${n}">${n}</div>`).join('');
+  $('quickColors').onclick = e => { const c = e.target.dataset.c; if (c) act('set_color', {color: c}); };
+  $('phChips').innerHTML = PLACEHOLDERS.map(p => `<span class="tag" data-p="${p}">${p}</span>`).join('');
+  $('phChips').onclick = e => { const p = e.target.dataset.p; if (p) { $('manualText').value += p; $('manualText').focus(); } };
+  $('timerChips').innerHTML = [5, 10, 15, 30, 60].map(m => `<span class="tag" data-m="${m}">${m} Min</span>`).join('');
+  $('timerChips').onclick = e => { if (e.target.dataset.m) $('timerMins').value = e.target.dataset.m; };
+  $('smDays').innerHTML = DAYS.map((d, i) => `<span class="tag" data-d="${i}">${d}</span>`).join('');
+  $('smDays').onclick = e => { if (e.target.dataset.d !== undefined) e.target.classList.toggle('on'); };
+}
+
+function renderCats() {
+  const all = ['Alle', ...new Set(S.settings.door_presets.map(p => p.cat || 'Eigene'))];
+  if (!all.includes(cat)) cat = 'Alle';
+  $('catTabs').innerHTML = all.map(c => `<span class="tag ${c === cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</span>`).join('');
+  $('catList').innerHTML = all.slice(1).map(c => `<option value="${esc(c)}">`).join('');
+}
+$('catTabs').onclick = e => { if (e.target.dataset.cat) { cat = e.target.dataset.cat; renderCats(); renderPresets(); } };
+$('presetSearch').oninput = () => renderPresets();
+
+function renderPresets() {
+  const q = $('presetSearch').value.trim().toLowerCase();
+  const cur = S.settings.appearance.manual_text, manual = !S.settings.live_activity.enabled;
+  $('presetGrid').innerHTML = S.settings.door_presets.map((p, i) => {
+    if (cat !== 'Alle' && (p.cat || 'Eigene') !== cat) return '';
+    if (q && !(p.label + ' ' + p.text).toLowerCase().includes(q)) return '';
+    return `<div class="preset ${manual && p.text === cur ? 'cur' : ''}" data-i="${i}" title="${esc(p.text)}">
+      <div class="n"><span class="pc" style="background:${esc(p.color)}"></span><span>${esc(p.label)}</span></div>
+      <div class="sub">${esc(p.text)}</div>
+      <div class="icons"><span data-mv="${i}" data-d="-1" title="Nach vorne">&#8593;</span><span data-mv="${i}" data-d="1" title="Nach hinten">&#8595;</span><span data-edit="${i}">Bearbeiten</span><span data-del="${i}">Löschen</span></div></div>`;
+  }).join('') || '<p class="muted">Keine Presets.</p>';
+}
+$('presetGrid').onclick = e => {
+  const t = e.target;
+  if (t.dataset.mv !== undefined) { e.stopPropagation(); return act('move_preset', {index: +t.dataset.mv, delta: +t.dataset.d}); }
+  if (t.dataset.edit !== undefined) { e.stopPropagation(); return openPreset(+t.dataset.edit); }
+  if (t.dataset.del !== undefined) {
+    e.stopPropagation();
+    const i = +t.dataset.del;
+    return confirmBox('Preset löschen', `"${S.settings.door_presets[i].label}" löschen?`, () => act('delete_preset', {index: i}));
+  }
+  const card = t.closest('.preset');
+  if (card) act('apply_preset', {index: +card.dataset.i});
+};
+
+function fillSelects() {
+  const modes = Object.entries(S.anim_modes).map(([l, c]) => `<option value="${esc(c)}">${esc(l)}</option>`).join('');
+  const icons = S.icons.map(i => `<option value="${esc(i)}">${esc(i)}</option>`).join('');
+  $('animSelect').innerHTML = modes; $('pmMode').innerHTML = modes;
+  $('iconSelect').innerHTML = icons; $('pmIcon').innerHTML = icons;
+  $('fontSel').innerHTML = S.fonts.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
+}
+
+function openPreset(i, fromCurrent) {
+  editIdx = i;
+  const a = S.settings.appearance;
+  const p = i >= 0 ? S.settings.door_presets[i] : {label: '', text: fromCurrent ? a.manual_text : '', cat: 'Eigene', color: a.color, mode: a.anim_mode, icon: a.icon};
+  $('pmTitle').textContent = i >= 0 ? 'Preset bearbeiten' : 'Neues Preset';
+  $('pmLabel').value = p.label; $('pmText').value = p.text; $('pmCat').value = p.cat || 'Eigene';
+  $('pmMode').value = p.mode; $('pmIcon').value = p.icon; $('pmColor').value = p.color;
+  openModal('presetModal');
+}
+$('presetNew').onclick = () => openPreset(-1);
+$('presetFromCur').onclick = () => openPreset(-1, true);
+$('pmSave').onclick = async () => {
+  const label = $('pmLabel').value.trim();
+  if (!label) return toast('Name fehlt', true);
+  const body = {label, text: $('pmText').value.trim() || label, cat: $('pmCat').value.trim() || 'Eigene', mode: $('pmMode').value, icon: $('pmIcon').value, color: $('pmColor').value};
+  if (editIdx >= 0) body.index = editIdx;
+  $('presetModal').classList.remove('open');
+  await act(editIdx >= 0 ? 'edit_preset' : 'save_preset', body, 'Gespeichert');
+};
+
+function renderRules() {
+  const rules = S.settings.live_activity.rules || [];
+  $('rulesBody').innerHTML = rules.map((r, i) => `<tr>
+    <td>${esc(r.name)}</td><td class="muted">${esc(r.type)}: ${esc(r.pattern)}</td>
+    <td><input type="text" class="w" value="${esc(r.text)}" data-rt="${i}"></td>
+    <td><input type="color" value="${esc(r.color)}" data-rc="${i}"></td>
+    <td><button class="sm danger" data-rd="${i}">Löschen</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Keine Regeln.</td></tr>';
+}
+$('rulesBody').onchange = e => {
+  const t = e.target;
+  if (t.dataset.rt !== undefined) act('edit_rule', {index: +t.dataset.rt, text: t.value});
+  if (t.dataset.rc !== undefined) act('edit_rule', {index: +t.dataset.rc, color: t.value});
+};
+$('rulesBody').onclick = e => { if (e.target.dataset.rd !== undefined) act('delete_rule', {index: +e.target.dataset.rd}); };
+
+function renderSchedules() {
+  const list = S.settings.schedules || [];
+  $('schedList').innerHTML = list.map((s, i) => `<div class="sched ${S.active_schedule === s.id ? 'live' : ''}">
+    <div><b>${esc(s.name)}</b>${S.active_schedule === s.id ? ' <span class="muted">(läuft)</span>' : ''}<br>
+    <span class="muted">${esc(s.start)} bis ${esc(s.end)}, ${s.days.length === 7 ? 'täglich' : s.days.map(d => DAYS[d]).join(' ')}, ${esc(s.preset)}</span></div>
+    <div class="row" style="margin:0"><input type="checkbox" data-st="${i}" ${s.enabled ? 'checked' : ''} title="Aktiv">
+    <button class="sm" data-se="${i}">Bearbeiten</button><button class="sm danger" data-sd="${i}">Löschen</button></div></div>`).join('') || '<p class="muted">Keine Zeitpläne.</p>';
+}
+$('schedList').onclick = e => {
+  const t = e.target, list = S.settings.schedules;
+  if (t.dataset.se !== undefined) openSched(list[+t.dataset.se]);
+  if (t.dataset.sd !== undefined) { const s = list[+t.dataset.sd]; confirmBox('Zeitplan löschen', `"${s.name}" löschen?`, () => act('delete_schedule', {id: s.id})); }
+};
+$('schedList').onchange = e => {
+  if (e.target.dataset.st !== undefined) act('save_schedule', {...S.settings.schedules[+e.target.dataset.st], enabled: e.target.checked});
+};
+function openSched(s) {
+  editSched = s || null;
+  $('smPreset').innerHTML = S.settings.door_presets.map(p => `<option>${esc(p.label)}</option>`).join('');
+  $('smName').value = s ? s.name : '';
+  $('smPreset').value = s ? s.preset : S.settings.door_presets[0]?.label;
+  $('smStart').value = s ? s.start : '07:30'; $('smEnd').value = s ? s.end : '14:00';
+  const on = s ? s.days : [0, 1, 2, 3, 4];
+  document.querySelectorAll('#smDays .tag').forEach(c => c.classList.toggle('on', on.includes(+c.dataset.d)));
+  openModal('schedModal');
+}
+$('schedNew').onclick = () => openSched(null);
+$('smSave').onclick = async () => {
+  const days = [...document.querySelectorAll('#smDays .tag.on')].map(c => +c.dataset.d);
+  const r = await act('save_schedule', {id: editSched?.id, name: $('smName').value.trim() || 'Zeitplan', preset: $('smPreset').value, start: $('smStart').value, end: $('smEnd').value, days, enabled: editSched ? editSched.enabled : true}, 'Gespeichert');
+  if (r.ok) $('schedModal').classList.remove('open');
+};
+
+function renderPlaylist() {
+  const pl = S.settings.playlist;
+  $('plPick').innerHTML = S.settings.door_presets.map(p => `<label><input type="checkbox" value="${esc(p.label)}" ${pl.labels.includes(p.label) ? 'checked' : ''}><span class="pc" style="background:${esc(p.color)}"></span>${esc(p.label)}</label>`).join('');
+  setVal('plInterval', pl.interval);
+  $('plState').textContent = pl.enabled ? `Läuft, ${pl.labels.length} Presets` : 'Gestoppt';
+}
+const plBody = enabled => ({enabled, interval: +$('plInterval').value, labels: [...document.querySelectorAll('#plPick input:checked')].map(i => i.value)});
+$('plStart').onclick = () => { const b = plBody(true); if (!b.labels.length) return toast('Presets auswählen', true); act('save_playlist', b, 'Playlist läuft'); };
+$('plStop').onclick = () => act('save_playlist', plBody(false), 'Playlist gestoppt');
+
+async function refreshProcs() {
+  const d = await act('list_processes');
+  $('procSel').innerHTML = (d.processes || []).map(p => `<option>${esc(p)}</option>`).join('');
+}
+$('procRefresh').onclick = refreshProcs;
+$('ruleAdd').onclick = () => {
+  if (!$('procSel').value) return;
+  act('add_rule', {pattern: $('procSel').value, text: $('ruleText').value, color: $('ruleColor').value}, 'Regel gespeichert');
+  $('ruleText').value = '';
+};
+
+function fillSettings() {
+  document.querySelectorAll('[data-k]').forEach(el => setVal(el, getPath(el.dataset.k)));
+}
+function setDirty(v) {
+  dirty = v;
+  $('dirtyTxt').textContent = v ? 'Ungespeicherte Änderungen' : 'Keine Änderungen';
+}
+document.querySelectorAll('[data-k]').forEach(el => el.addEventListener('input', () => {
+  setDirty(true);
+  if (el.dataset.k.startsWith('ui.')) {
+    const ui = {...S.settings.ui};
+    document.querySelectorAll('[data-k^="ui."]').forEach(x => ui[x.dataset.k.slice(3)] = x.value);
+    applyTheme(ui);
+  }
+}));
+$('saveAll').onclick = async () => {
+  const values = {};
+  document.querySelectorAll('[data-k]').forEach(el => values[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? +el.value : el.value);
+  const r = await act('set_settings', {values}, 'Gespeichert');
+  if (r.ok) setDirty(false);
+};
+$('revertBtn').onclick = () => { setDirty(false); fillSettings(); applyTheme(S.settings.ui); };
+
+function render() {
+  const s = S.settings;
+  applyTheme(s.ui);
+  $('connDot').className = 'dot' + (S.connected ? ' on' : S.connecting ? ' wait' : '');
+  $('connTxt').textContent = S.connected ? 'Display: ' + S.connected_name : S.connecting ? 'Verbinde mit Display' : (S.hw ? 'Display getrennt' : 'Demo-Modus');
+  $('connBtn').textContent = S.connected ? 'Trennen' : 'Verbinden';
+  $('nightTxt').hidden = !S.night;
+  $('teleTxt').textContent = `CPU ${S.cpu}%` + (s.smart_features.mc_enabled ? `, MC ${S.mc_status}` : '') + (s.weather.enabled ? `, ${S.weather[0]} ${S.weather[1].toLowerCase()}` : '');
+  const mode = Object.entries(S.anim_modes).find(([, c]) => c === s.appearance.anim_mode);
+  $('metaMode').textContent = s.live_activity.enabled ? 'Live-Erkennung' : (mode ? mode[0] : '');
+  $('metaSize').textContent = `${s.display.width} x ${s.display.height} Pixel` + (S.night ? ', Nachtmodus' : '');
+  sizeScreen();
+  $('activeTitle').textContent = S.active_display_text;
+  if (S.preview_version !== lastPreview) {
+    lastPreview = S.preview_version;
+    $('preview').src = `/api/preview?v=${S.preview_version}` + (token ? `&token=${encodeURIComponent(token)}` : '');
+  }
+  const live = s.live_activity.enabled;
+  $('liveBtn').textContent = 'Live-Erkennung: ' + (live ? 'an' : 'aus');
+  $('liveBtn').className = 'grow' + (live ? ' primary' : '');
+
+  const lb = $('logBox'), atEnd = lb.scrollTop + lb.clientHeight >= lb.scrollHeight - 20;
+  if (changed('logs', S.logs)) {
+    lb.innerHTML = S.logs.map(l => `<div class="${l.tag}">${esc(l.msg)}</div>`).join('');
+    if (atEnd) lb.scrollTop = lb.scrollHeight;
+  }
+
+  if (S.countdown > 0) {
+    timerTotal = Math.max(timerTotal, S.countdown);
+    $('timerBox').hidden = false;
+    $('timerLeft').textContent = String(Math.floor(S.countdown / 60)).padStart(2, '0') + ':' + String(S.countdown % 60).padStart(2, '0');
+    $('timerBar').style.width = Math.min(100, S.countdown / timerTotal * 100) + '%';
+  } else { $('timerBox').hidden = true; timerTotal = 0; }
+
+  if (changed('presets', [s.door_presets, s.appearance.manual_text, live])) { renderCats(); renderPresets(); renderPlaylist(); }
+  if (changed('rules', s.live_activity.rules)) renderRules();
+  if (changed('sched', [s.schedules, S.active_schedule])) renderSchedules();
+  if (changed('pl', s.playlist)) renderPlaylist();
+
+  if (!$('animSelect').options.length) {
+    fillSelects();
+    setVal('timerPrefix', s.timer.prefix); setVal('timerMins', s.timer.default_minutes);
+  }
+  setVal('briSlider', s.display.brightness); $('briVal').textContent = $('briSlider').value + '%';
+  setVal('manualText', s.appearance.manual_text); setVal('customColor', s.appearance.color);
+  setVal('animSelect', s.appearance.anim_mode); setVal('iconSelect', s.appearance.icon);
+  setVal('combineChk', s.live_activity.combine_active); setVal('joinSep', s.live_activity.join_separator);
+  setVal('fbText', s.live_activity.fallback_text); setVal('fbColor', s.live_activity.fallback_color);
+  $('savedDisplay').textContent = 'Gespeichert: ' + (s.display.name || s.display.mac || 'keins');
+  if (!dirty) fillSettings();
+
+  const tok = s.security.token_set;
+  $('tokenState').textContent = tok ? 'Aktiv. API-Aufrufe brauchen den Token.' : 'Aus. Jeder im Netzwerk kann die Anzeige steuern.';
+  const h = Math.floor(S.uptime / 3600), m = Math.floor(S.uptime % 3600 / 60);
+  $('sysInfo').textContent = `Version ${S.version}, Laufzeit ${h} h ${m} min, Bluetooth ${S.hw ? 'verfügbar' : 'fehlt (Demo-Modus)'}`;
+}
+
+function sizeScreen() {
+  if (!S) return;
+  const w = S.settings.display.width, h = S.settings.display.height, box = $('screen');
+  const maxW = box.parentElement.clientWidth - 20, px = Math.max(2, Math.min(12, Math.floor(maxW / w)));
+  box.style.width = px * w + 'px';
+  box.style.height = px * h + 'px';
+  box.style.setProperty('--px', px + 'px');
+  box.style.setProperty('--gap', px >= 5 ? '1px' : '0px');
+}
+window.addEventListener('resize', sizeScreen);
+
+function renderDocs() {
+  const base = location.origin, t = token ? ' -H "X-Token: TOKEN"' : '';
+  $('apiDoc').textContent =
+`GET  ${base}/preset/<name>
+GET  ${base}/text/<text>
+GET  ${base}/color/<hex>
+GET  ${base}/timer/<minuten>      /stop beendet ihn
+GET  ${base}/alert/<text>
+GET  ${base}/brightness/<5-100>
+GET  ${base}/power/on|off
+GET  ${base}/live/on|off|toggle
+GET  ${base}/api/state
+POST ${base}/api/action           {"action": "...", ...}
+
+curl${t} ${base}/preset/Schlafen`;
+  $('haDoc').textContent =
+`rest_command:
+  led_preset:
+    url: "${base}/preset/{{ name | urlencode }}"
+    method: get
+    headers:
+      X-Token: "TOKEN"`;
+}
+
+async function refresh() {
+  try {
+    S = await (await api('/api/state')).json();
+    render();
+  } catch (e) {
+    if (e.message !== 'unauthorized') { $('connTxt').textContent = 'Server nicht erreichbar'; $('connDot').className = 'dot'; }
+  }
+}
+
+$('liveBtn').onclick = () => act('toggle_live');
+$('alertBtn').onclick = () => act('alert', {text: $('manualText').value.trim()});
+$('allOn').onclick = () => act('power', {state: true});
+$('allOff').onclick = () => act('power', {state: false});
+$('briSlider').oninput = () => $('briVal').textContent = $('briSlider').value + '%';
+$('briSlider').onchange = () => act('set_brightness', {value: +$('briSlider').value});
+$('customColor').onchange = e => act('set_color', {color: e.target.value});
+$('timerStart').onclick = () => act('start_timer', {minutes: +$('timerMins').value, prefix: $('timerPrefix').value.trim()});
+$('timerStop').onclick = () => act('stop_timer');
+$('textSend').onclick = () => act('set_text', {text: $('manualText').value.trim()});
+$('manualText').onkeydown = e => { if (e.key === 'Enter') $('textSend').click(); };
+$('animSelect').onchange = $('iconSelect').onchange = () => act('set_appearance', {anim_mode: $('animSelect').value, icon: $('iconSelect').value});
+['combineChk', 'joinSep', 'fbText', 'fbColor'].forEach(id => $(id).onchange = () => act('save_live_config', {combine_active: $('combineChk').checked, join_separator: $('joinSep').value, fallback_text: $('fbText').value, fallback_color: $('fbColor').value}));
+
+async function scan(target) {
+  const list = $(target === 'display' ? 'bleDisplay' : 'bleWall');
+  list.innerHTML = '<option>Suche läuft, etwa 6 Sekunden</option>';
+  const d = await act('scan_ble');
+  list.innerHTML = (d.devices || []).map(x => `<option value="${esc(x.mac)}">${esc(x.name)} (${esc(x.mac)})</option>`).join('') || '<option>Nichts gefunden</option>';
+}
+$('scanDisplay').onclick = () => scan('display');
+$('scanWall').onclick = () => scan('wall');
+$('bleWall').onchange = () => { $('wlMac').value = $('bleWall').value; setDirty(true); };
+$('connBtn').onclick = () => {
+  if (S.connected) return act('disconnect_display');
+  const sel = $('bleDisplay'), opt = sel.options[sel.selectedIndex];
+  act('connect_display', {mac: sel.value || S.settings.display.mac, name: opt ? opt.text.split('(')[0].trim() : ''});
+};
+$('wlTest').onclick = () => act('test_wall_light');
+
+$('tokenNew').onclick = () => confirmBox('Token erzeugen', 'Ein vorhandener Token wird ungültig. Geräte, die ihn nutzen, brauchen den neuen.', async () => {
+  const d = await act('set_token');
+  if (d.token) {
+    token = d.token;
+    try { localStorage.setItem('led_token', token); } catch (e) {}
+    $('tokenVal').textContent = d.token; $('tokenShow').hidden = false; renderDocs();
+  }
+});
+$('tokenClear').onclick = async () => { await act('set_token', {clear: true}, 'Schutz aus'); token = ''; try { localStorage.removeItem('led_token'); } catch (e) {} $('tokenShow').hidden = true; renderDocs(); };
+$('exportBtn').onclick = async e => {
+  e.preventDefault();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(await (await api('/api/export')).blob());
+  a.download = 'led-studio-export.json';
+  a.click();
+};
+$('importBtn').onclick = () => $('importFile').click();
+$('importFile').onchange = async e => {
+  try { await act('import_config', {config: JSON.parse(await e.target.files[0].text())}, 'Importiert'); }
+  catch (err) { toast('Datei ungültig', true); }
+  e.target.value = '';
+};
+$('resetPresets').onclick = () => confirmBox('Presets zurücksetzen', 'Alle Presets werden durch die Standard-Presets ersetzt.', () => act('reset_presets', {}, 'Zurückgesetzt'));
+$('restartBtn').onclick = () => confirmBox('Server neu starten', 'Die Anzeige ist kurz offline.', () => act('restart', {}, 'Neustart'));
+$('logLoad').onclick = async () => { $('logFile').textContent = (await (await api('/api/log')).text()) || 'Leer.'; };
+
+renderStatic();
+renderDocs();
+try { const t = location.hash.slice(1) || localStorage.getItem('led_tab'); if (t) document.querySelector(`#tabs button[data-tab="${t}"]`)?.click(); } catch (e) {}
+refresh();
+setInterval(() => { if (!document.hidden) refresh(); }, 1500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+</script>
+</body>
+</html>

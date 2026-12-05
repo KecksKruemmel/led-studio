@@ -1,0 +1,14 @@
+.env
+*.key
+credentials*
+node_modules/
+.venv/
+venv/
+__pycache__/
+led_settings.json
+led_settings.json.bak
+led_settings.json.tmp
+*.log
+.devdata/
+build/
+tools/deploy.local.json
