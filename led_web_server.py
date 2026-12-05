@@ -46,7 +46,7 @@ DATA_DIR = os.environ.get("LED_DATA_DIR", BASE_DIR)
 SETTINGS_FILE = os.path.join(DATA_DIR, "led_settings.json")
 WEB_DIR = os.path.join(BASE_DIR, "web")
 LOG_FILE = os.path.join(DATA_DIR, "led_studio.log")
-VERSION = "2.0"
+VERSION = "2.1"
 
 ANIM_MODES = {
     "Laufschrift": "hw_scroll",
