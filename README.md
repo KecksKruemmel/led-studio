@@ -128,6 +128,24 @@ curl -X POST http://led-studio.local:8765/api/action \
   -d '{"action": "set_text", "text": "BIN UM {time} WIEDER DA"}'
 ```
 
+### Stream Deck
+
+Unter [Releases](https://github.com/KecksKruemmel/led-studio/releases) liegt `LED-Studio.streamDeckPlugin`. Doppelklick installiert das Plugin, danach steht in der Stream-Deck-App die Kategorie **LED Studio** bereit. Nötig ist Stream Deck 7.1 oder neuer.
+
+| Aktion | Auf der Taste | Beim Drücken |
+| --- | --- | --- |
+| Anzeige | Aktueller Text in seiner Farbe | Live-Erkennung an oder aus |
+| Preset | Name und Farbe, Rahmen wenn aktiv | Preset anzeigen |
+| Text | Eigener Text | Text mit eigener Farbe senden |
+| Animation | Aktuelle oder feste Animation | Nächste oder feste Animation |
+| Helligkeit | Aktuelle Helligkeit | Heller oder dunkler |
+| Timer | Minuten oder Restzeit | Timer starten oder beenden |
+| An/Aus | Zustand | Display und Wandlicht schalten |
+
+Beim ersten Einrichten einer Taste die Adresse des Servers eintragen, zum Beispiel `http://raspberrypi.local:8765`. Sie gilt für alle Tasten. Ist der Zugriffsschutz an, gehört der Token in das Feld darunter. Presets stehen als Auswahl bereit, sobald der Server erreichbar ist.
+
+Das Plugin redet nur mit dem eingetragenen Server im eigenen Netz und schickt keine Daten woanders hin. Der Quellcode liegt in `streamdeck/`.
+
 ### Status von einem anderen Rechner
 
 Ein Rechner im Netz kann melden, was er gerade tut. Der Text wird angezeigt, solange alle paar Sekunden eine neue Meldung kommt.

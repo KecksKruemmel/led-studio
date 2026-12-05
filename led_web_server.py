@@ -46,7 +46,7 @@ DATA_DIR = os.environ.get("LED_DATA_DIR", BASE_DIR)
 SETTINGS_FILE = os.path.join(DATA_DIR, "led_settings.json")
 WEB_DIR = os.path.join(BASE_DIR, "web")
 LOG_FILE = os.path.join(DATA_DIR, "led_studio.log")
-VERSION = "2.1"
+VERSION = "2.2"
 
 ANIM_MODES = {
     "Laufschrift": "hw_scroll",
@@ -1151,6 +1151,7 @@ class LedWebServerApp:
         self.weather_cache = ("-", "")
         self.cpu_cache = 0
         self.night_dimmed = False
+        self.powered = True
         self.manual_disconnect = False
         self.alert_running = False
         self.active_display_text = "Bereit"
@@ -1599,10 +1600,12 @@ class LedWebServerApp:
             release_stale_ble(mac)
 
     def all_on(self):
+        self.powered = True
         self.display_worker.queue_latest(self.display_worker.send_cmd, "set_power", True)
         self.wall_light.set_power(True)
 
     def all_off(self):
+        self.powered = False
         self.display_worker.queue_latest(self.display_worker.send_cmd, "set_power", False)
         self.wall_light.set_power(False)
 
@@ -1666,6 +1669,7 @@ class LedWebServerApp:
             "mc_status": self.mc_status_cache,
             "weather": list(self.weather_cache),
             "night": self.night_dimmed,
+            "powered": self.powered,
             "active_display_text": self.active_display_text,
             "preview_version": self.preview_version,
             "countdown": max(0, int(self.countdown_end - time.time())) if self.countdown_end else 0,
@@ -1738,6 +1742,8 @@ class LedWebServerApp:
             self._manual_override()
             d["live_activity"]["enabled"] = False
             txt = clean_text(data.get("text"), "ONLINE")
+            if data.get("color"):
+                d["appearance"]["color"] = clean_hex(data.get("color"))
             col = d["appearance"].get("color", "#ff8a3d")
             d["appearance"]["manual_text"] = txt
             self.store.save()

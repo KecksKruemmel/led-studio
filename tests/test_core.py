@@ -132,6 +132,12 @@ class AppTests(unittest.TestCase):
         self.act(action="delete_preset", index=n)
         self.assertEqual(len(self.app.store.data["door_presets"]), n)
 
+    def test_set_text_with_color_and_power_state(self):
+        self.act(action="set_text", text="HALLO", color="#3dd6ff")
+        self.assertEqual(self.app.store.data["appearance"]["color"], "#3dd6ff")
+        self.act(action="power", state=False)
+        self.assertFalse(self.app.snapshot()["powered"])
+
     def test_find_preset(self):
         self.assertEqual(self.app.store.data["door_presets"][self.app.find_preset("schlafen")]["label"], "Schlafen")
         self.assertIsNone(self.app.find_preset("gibtsnicht"))

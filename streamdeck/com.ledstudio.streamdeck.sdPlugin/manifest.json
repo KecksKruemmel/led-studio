@@ -1,0 +1,145 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "UUID": "com.ledstudio.streamdeck",
+  "Name": "LED Studio",
+  "Version": "1.0.0.0",
+  "Author": "LED Studio",
+  "Description": "Steuert ein LED-Türschild mit LED Studio: Presets, Text, Animation, Helligkeit, Timer.",
+  "URL": "https://github.com/KecksKruemmel/led-studio",
+  "Icon": "imgs/plugin",
+  "Category": "LED Studio",
+  "CategoryIcon": "imgs/category",
+  "CodePath": "bin/plugin.js",
+  "PropertyInspectorPath": "ui/inspector.html",
+  "SDKVersion": 2,
+  "Nodejs": {
+    "Version": "24"
+  },
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    },
+    {
+      "Platform": "mac",
+      "MinimumVersion": "13"
+    }
+  ],
+  "Actions": [
+    {
+      "UUID": "com.ledstudio.streamdeck.display",
+      "Name": "Anzeige",
+      "Tooltip": "Zeigt den aktuellen Text. Druck schaltet die Live-Erkennung.",
+      "Icon": "imgs/action-display",
+      "States": [
+        {
+          "Image": "imgs/key",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false
+    },
+    {
+      "UUID": "com.ledstudio.streamdeck.preset",
+      "Name": "Preset",
+      "Tooltip": "Zeigt ein Preset auf dem Display.",
+      "Icon": "imgs/action-preset",
+      "States": [
+        {
+          "Image": "imgs/key",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "com.ledstudio.streamdeck.text",
+      "Name": "Text",
+      "Tooltip": "Sendet einen eigenen Text.",
+      "Icon": "imgs/action-text",
+      "States": [
+        {
+          "Image": "imgs/key",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "com.ledstudio.streamdeck.animation",
+      "Name": "Animation",
+      "Tooltip": "Wechselt die Animation.",
+      "Icon": "imgs/action-animation",
+      "States": [
+        {
+          "Image": "imgs/key",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "com.ledstudio.streamdeck.brightness",
+      "Name": "Helligkeit",
+      "Tooltip": "Macht das Display heller oder dunkler.",
+      "Icon": "imgs/action-brightness",
+      "States": [
+        {
+          "Image": "imgs/key",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "com.ledstudio.streamdeck.timer",
+      "Name": "Timer",
+      "Tooltip": "Startet oder beendet den Timer.",
+      "Icon": "imgs/action-timer",
+      "States": [
+        {
+          "Image": "imgs/key",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true
+    },
+    {
+      "UUID": "com.ledstudio.streamdeck.power",
+      "Name": "An/Aus",
+      "Tooltip": "Schaltet Display und Wandlicht.",
+      "Icon": "imgs/action-power",
+      "States": [
+        {
+          "Image": "imgs/key",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": true
+    }
+  ]
+}

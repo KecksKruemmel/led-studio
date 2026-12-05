@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; padding: 8px 12px 16px; background: #2d2d2d; color: #d8d8d8; font: 13px "Segoe UI", Helvetica, Arial, sans-serif; }
+  .row { display: flex; align-items: center; margin: 8px 0; gap: 10px; }
+  .row > span { width: 92px; flex: none; color: #9a9a9a; text-align: right; }
+  input, select { flex: 1; min-width: 0; box-sizing: border-box; height: 26px; padding: 0 7px; border: 1px solid #3d3d3d; border-radius: 3px; background: #3d3d3d; color: #e6e6e6; font: inherit; }
+  input[type=color] { flex: none; width: 40px; padding: 1px; }
+  input:focus, select:focus { outline: 1px solid #6a6a6a; }
+  hr { border: 0; border-top: 1px solid #3d3d3d; margin: 12px 0; }
+  .note { margin: 4px 0 0 102px; color: #8a8a8a; font-size: 12px; }
+  .ok { color: #5fd68a; }
+  .bad { color: #ff6b6b; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="row"><span>Server</span><input id="url" placeholder="http://raspberrypi.local:8765"></div>
+  <div class="row"><span>Token</span><input id="token" type="password" placeholder="nur bei Zugriffsschutz"></div>
+  <div class="note" id="status">Wird geprüft ...</div>
+  <hr>
+  <div class="row" data-for="preset"><span>Preset</span><select id="name"></select></div>
+  <div class="row" data-for="text"><span>Text</span><input id="text" placeholder="BIN GLEICH DA"></div>
+  <div class="row" data-for="text"><span>Farbe</span><input id="color" type="color" value="#ff8a3d"></div>
+  <div class="row" data-for="animation"><span>Animation</span><select id="mode"><option value="">Nächste bei jedem Druck</option></select></div>
+  <div class="row" data-for="brightness"><span>Schritt</span><select id="step"><option value="10">Heller (+10)</option><option value="-10">Dunkler (−10)</option><option value="25">Heller (+25)</option><option value="-25">Dunkler (−25)</option></select></div>
+  <div class="row" data-for="timer"><span>Minuten</span><input id="minutes" type="number" min="1" max="600" value="15"></div>
+  <div class="note" data-for="display">Zeigt den aktuellen Text. Ein Druck schaltet die Live-Erkennung an oder aus.</div>
+  <div class="note" data-for="power">Schaltet Display und Wandlicht an oder aus.</div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const FIELDS = { preset: ["name"], text: ["text", "color"], animation: ["mode"], brightness: ["step"], timer: ["minutes"] };
+  let socket, uuid, action, kind, settings = {}, server = {};
+
+  function send(event, payload) {
+    socket.send(JSON.stringify({ event, context: uuid, action, payload }));
+  }
+
+  function fill(select, entries, current) {
+    const keep = [...select.querySelectorAll("option[data-fixed]")].map((o) => o.outerHTML).join("");
+    select.innerHTML = keep + entries.map(([value, text]) => `<option value="${value.replace(/"/g, "&quot;")}">${text.replace(/</g, "&lt;")}</option>`).join("");
+    if (current && ![...select.options].some((o) => o.value === current)) select.insertAdjacentHTML("beforeend", `<option value="${current.replace(/"/g, "&quot;")}">${current.replace(/</g, "&lt;")} (fehlt)</option>`);
+    select.value = current || "";
+  }
+
+  function saveAction() {
+    for (const id of FIELDS[kind] || []) settings[id] = $(id).value;
+    send("setSettings", settings);
+  }
+
+  function saveServer() {
+    server = { url: $("url").value.trim(), token: $("token").value.trim() };
+    send("setGlobalSettings", server);
+    $("status").textContent = "Wird geprüft ...";
+    $("status").className = "note";
+    setTimeout(() => send("sendToPlugin", { refresh: true }), 400);
+  }
+
+  window.connectElgatoStreamDeckSocket = (port, inUuid, registerEvent, info, actionInfo) => {
+    uuid = inUuid;
+    const act = JSON.parse(actionInfo);
+    action = act.action;
+    kind = action.split(".").pop();
+    settings = act.payload.settings || {};
+    document.querySelectorAll("[data-for]").forEach((el) => { el.hidden = el.dataset.for !== kind; });
+    $("mode").options[0].dataset.fixed = "1";
+    for (const id of FIELDS[kind] || []) if (settings[id] !== undefined && $(id).tagName !== "SELECT") $(id).value = settings[id];
+    if (settings.step !== undefined) $("step").value = String(settings.step);
+
+    socket = new WebSocket("ws://127.0.0.1:" + port);
+    socket.onopen = () => {
+      socket.send(JSON.stringify({ event: registerEvent, uuid }));
+      send("getGlobalSettings");
+      send("sendToPlugin", { refresh: true });
+    };
+    socket.onmessage = (raw) => {
+      const msg = JSON.parse(raw.data);
+      if (msg.event === "didReceiveGlobalSettings") {
+        server = msg.payload.settings || {};
+        $("url").value = server.url || "";
+        $("token").value = server.token || "";
+      } else if (msg.event === "sendToPropertyInspector") {
+        const p = msg.payload;
+        $("status").textContent = p.online ? `Verbunden, LED Studio ${p.version}` : (server.url ? "Server nicht erreichbar" : "Adresse des LED-Studio-Servers eintragen");
+        $("status").className = "note " + (p.online ? "ok" : "bad");
+        if (kind === "preset") {
+          fill($("name"), p.presets.map((n) => [n, n]), settings.name);
+          if (!settings.name && p.presets.length) saveAction();
+        }
+        if (kind === "animation") fill($("mode"), Object.entries(p.modes).map(([text, code]) => [code, text]), settings.mode);
+      }
+    };
+  };
+
+  $("url").addEventListener("change", saveServer);
+  $("token").addEventListener("change", saveServer);
+  for (const id of ["name", "text", "color", "mode", "step", "minutes"]) $(id).addEventListener("change", saveAction);
+</script>
+</body>
+</html>
