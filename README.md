@@ -7,7 +7,7 @@ Getestet mit LED-Matrix-Displays, die von `pypixelcolor` unterstützt werden (96
 ## Funktionen
 
 - Presets für Text, Farbe, Animation und Icon, mit Kategorien, Suche, Reihenfolge und Import/Export
-- Vorschau im Browser im Look der LED-Matrix
+- Vorschau im Browser im Look der LED-Matrix, auch live beim Tippen, bevor etwas gesendet wird
 - Löst hängende Bluetooth-Verbindungen selbst und verbindet bei Abbruch neu
 - Lauftext in Hardware, als GIF mit Rahmen, Scanner oder Regenbogen, Musik-Visualizer, Uhr
 - Zeitpläne nach Wochentag und Uhrzeit, Playlist über mehrere Presets

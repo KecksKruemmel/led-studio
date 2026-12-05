@@ -71,6 +71,9 @@ input[type=color] { width: 36px; height: 30px; padding: 1px; border: 1px solid v
 .screen::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background-image: linear-gradient(to right, #050505 var(--gap, 1px), transparent var(--gap, 1px)), linear-gradient(to bottom, #050505 var(--gap, 1px), transparent var(--gap, 1px));
   background-size: var(--px, 8px) var(--px, 8px); }
+.draft { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+.draft .preview { padding: 6px; }
+.caption { margin-top: 6px; font: 12px/1.4 ui-monospace, Consolas, monospace; color: var(--muted); overflow-wrap: anywhere; }
 .preview-meta { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: 12px; color: var(--muted); }
 .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; }
 .swatch { height: 34px; border-radius: 4px; border: 1px solid rgba(0,0,0,.25); cursor: pointer; font-size: 12px; display: flex; align-items: flex-end; padding: 2px 5px; color: #111; }
@@ -175,6 +178,23 @@ pre { background: var(--field); border: 1px solid var(--line); border-radius: 5p
         <div class="preview-meta"><span id="metaMode"></span><span id="metaSize"></span></div>
       </div>
       <div class="card">
+        <h2>Text und Animation</h2>
+        <div class="row">
+          <select id="animSelect" class="grow"></select>
+          <select id="iconSelect"></select>
+        </div>
+        <div class="row">
+          <input type="text" id="manualText" class="grow" maxlength="200" placeholder="Text, z. B. BITTE ANKLOPFEN oder {time}">
+          <button class="primary" id="textSend">Anzeigen</button>
+        </div>
+        <div class="tags" style="margin-top:8px" id="phChips"></div>
+        <div class="draft">
+          <div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="muted">Live-Vorschau, noch nicht gesendet</span><span class="muted" id="draftState"></span></div>
+          <div class="preview"><div class="screen" id="draftScreen"><img id="draftImg" alt="Vorschau des Entwurfs"></div></div>
+          <div class="caption" id="draftText"></div>
+        </div>
+      </div>
+      <div class="card">
         <h2>Farbe</h2>
         <div class="swatches" id="quickColors"></div>
         <div class="row"><span class="muted">Eigene Farbe</span><input type="color" id="customColor" value="#ff8a3d"></div>
@@ -187,18 +207,6 @@ pre { background: var(--field); border: 1px solid var(--line); border-radius: 5p
         <input type="text" id="presetSearch" class="w" placeholder="Suchen" style="margin-top:10px">
         <div class="tags" id="catTabs" style="margin-top:8px"></div>
         <div class="presets" id="presetGrid"></div>
-      </div>
-      <div class="card">
-        <h2>Text und Animation</h2>
-        <div class="row">
-          <select id="animSelect" class="grow"></select>
-          <select id="iconSelect"></select>
-        </div>
-        <div class="row">
-          <input type="text" id="manualText" class="grow" maxlength="200" placeholder="Text, z. B. BITTE ANKLOPFEN oder {time}">
-          <button class="primary" id="textSend">Anzeigen</button>
-        </div>
-        <div class="tags" style="margin-top:8px" id="phChips"></div>
       </div>
     </div>
   </section>
@@ -393,7 +401,10 @@ pre { background: var(--field); border: 1px solid var(--line); border-radius: 5p
   <label class="l">Name</label><input type="text" id="pmLabel" class="w" maxlength="40">
   <label class="l">Text</label><input type="text" id="pmText" class="w" maxlength="200">
   <label class="l">Kategorie</label><input type="text" id="pmCat" class="w" maxlength="30" list="catList"><datalist id="catList"></datalist>
+  <div class="tags" style="margin-top:6px" id="pmChips"></div>
   <div class="row" style="margin-top:10px"><select id="pmMode" class="grow"></select><select id="pmIcon"></select><input type="color" id="pmColor"></div>
+  <div class="preview" style="margin-top:10px;padding:6px"><div class="screen" id="pmScreen"><img id="pmImg" alt="Vorschau des Presets"></div></div>
+  <div class="caption" id="pmResolved"></div>
   <div class="row" style="margin-top:14px;justify-content:flex-end"><button data-close>Abbrechen</button><button class="primary" id="pmSave">Speichern</button></div>
 </div></div>
 
@@ -420,6 +431,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const QUICK = [['Orange','#ff8a3d'],['Rot','#ff3b3b'],['Grün','#3ddc84'],['Cyan','#3dd6ff'],['Blau','#3d7bff'],['Lila','#9b5cff'],['Pink','#ff5cc8'],['Weiß','#ffffff']];
 const PLACEHOLDERS = ['{time}','{date}','{weekday}','{temp}','{weather}','{cpu}','{mc_online}','{countdown}','{uptime}'];
 const DAYS = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+const PH_INFO = {'{time}': 'Uhrzeit', '{date}': 'Datum', '{weekday}': 'Wochentag', '{temp}': 'Temperatur', '{weather}': 'Wetterlage', '{cpu}': 'Auslastung des Servers', '{mc_online}': 'Spieler auf dem Minecraft-Server', '{countdown}': 'Restzeit des Timers', '{uptime}': 'Laufzeit des Servers'};
+let textDirty = false, draftSig = '', modalSig = '', draftSeq = 0, draftTimer = 0, modalTimer = 0;
 let S = null, cat = 'Alle', token = '', editIdx = -1, editSched = null, sig = {}, lastPreview = -1, authShown = false, dirty = false, timerTotal = 0;
 try { token = localStorage.getItem('led_token') || ''; } catch (e) {}
 
@@ -508,11 +521,60 @@ function applyTheme(ui) {
   document.title = ui.title || 'LED Studio';
 }
 
+function insertAt(input, txt) {
+  const a = input.selectionStart ?? input.value.length, b = input.selectionEnd ?? a;
+  input.value = input.value.slice(0, a) + txt + input.value.slice(b);
+  input.focus();
+  input.setSelectionRange(a + txt.length, a + txt.length);
+  input.dispatchEvent(new Event('input'));
+}
+function chips(el, input) {
+  el.innerHTML = PLACEHOLDERS.map(p => `<span class="tag" data-p="${p}" title="${PH_INFO[p]}">${p}</span>`).join('');
+  el.onclick = e => { const p = e.target.dataset.p; if (p) insertAt(input, p); };
+}
+async function rpc(action, payload) {
+  const res = await api('/api/action', {method: 'POST', body: JSON.stringify({action, ...payload})});
+  return res.json();
+}
+async function renderInto(params, img, caption, seqKey) {
+  const seq = ++draftSeq;
+  window[seqKey] = seq;
+  try {
+    const d = await rpc('render_preview', params);
+    if (window[seqKey] !== seq || !d.ok) return;
+    img.src = `data:${d.mime};base64,${d.image}`;
+    caption.textContent = d.text ? 'Anzeige: ' + d.text : 'Leer';
+  } catch (e) {}
+}
+function draftParams() {
+  return {text: $('manualText').value, mode: $('animSelect').value, icon: $('iconSelect').value, color: $('customColor').value};
+}
+function updateDraft(force) {
+  if (!S || !$('animSelect').options.length) return;
+  const p = draftParams(), sigNow = JSON.stringify(p) + new Date().getMinutes() + (S.weather || []).join();
+  if (!force && sigNow === draftSig) return;
+  draftSig = sigNow;
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => renderInto(p, $('draftImg'), $('draftText'), '_draftSeq'), 220);
+  const same = p.text.trim() === S.settings.appearance.manual_text && p.color === S.settings.appearance.color;
+  $('draftState').textContent = same ? 'entspricht der Anzeige' : 'geändert';
+}
+function updateModalDraft() {
+  const p = {text: $('pmText').value, mode: $('pmMode').value, icon: $('pmIcon').value, color: $('pmColor').value};
+  const sigNow = JSON.stringify(p);
+  if (sigNow === modalSig) return;
+  modalSig = sigNow;
+  clearTimeout(modalTimer);
+  modalTimer = setTimeout(() => renderInto(p, $('pmImg'), $('pmResolved'), '_modalSeq'), 220);
+}
+['pmText', 'pmMode', 'pmIcon', 'pmColor'].forEach(id => $(id).addEventListener('input', updateModalDraft));
+$('manualText').addEventListener('input', () => { textDirty = true; updateDraft(); });
+
 function renderStatic() {
   $('quickColors').innerHTML = QUICK.map(([n, h]) => `<div class="swatch" style="background:${h}" data-c="${h}" title="${n}">${n}</div>`).join('');
   $('quickColors').onclick = e => { const c = e.target.dataset.c; if (c) act('set_color', {color: c}); };
-  $('phChips').innerHTML = PLACEHOLDERS.map(p => `<span class="tag" data-p="${p}">${p}</span>`).join('');
-  $('phChips').onclick = e => { const p = e.target.dataset.p; if (p) { $('manualText').value += p; $('manualText').focus(); } };
+  chips($('phChips'), $('manualText'));
+  chips($('pmChips'), $('pmText'));
   $('timerChips').innerHTML = [5, 10, 15, 30, 60].map(m => `<span class="tag" data-m="${m}">${m} Min</span>`).join('');
   $('timerChips').onclick = e => { if (e.target.dataset.m) $('timerMins').value = e.target.dataset.m; };
   $('smDays').innerHTML = DAYS.map((d, i) => `<span class="tag" data-d="${i}">${d}</span>`).join('');
@@ -569,6 +631,9 @@ function openPreset(i, fromCurrent) {
   $('pmLabel').value = p.label; $('pmText').value = p.text; $('pmCat').value = p.cat || 'Eigene';
   $('pmMode').value = p.mode; $('pmIcon').value = p.icon; $('pmColor').value = p.color;
   openModal('presetModal');
+  modalSig = '';
+  fitScreens();
+  updateModalDraft();
 }
 $('presetNew').onclick = () => openPreset(-1);
 $('presetFromCur').onclick = () => openPreset(-1, true);
@@ -717,7 +782,8 @@ function render() {
     setVal('timerPrefix', s.timer.prefix); setVal('timerMins', s.timer.default_minutes);
   }
   setVal('briSlider', s.display.brightness); $('briVal').textContent = $('briSlider').value + '%';
-  setVal('manualText', s.appearance.manual_text); setVal('customColor', s.appearance.color);
+  if (!textDirty) setVal('manualText', s.appearance.manual_text);
+  setVal('customColor', s.appearance.color);
   setVal('animSelect', s.appearance.anim_mode); setVal('iconSelect', s.appearance.icon);
   setVal('combineChk', s.live_activity.combine_active); setVal('joinSep', s.live_activity.join_separator);
   setVal('fbText', s.live_activity.fallback_text); setVal('fbColor', s.live_activity.fallback_color);
@@ -728,17 +794,20 @@ function render() {
   $('tokenState').textContent = tok ? 'Aktiv. API-Aufrufe brauchen den Token.' : 'Aus. Jeder im Netzwerk kann die Anzeige steuern.';
   const h = Math.floor(S.uptime / 3600), m = Math.floor(S.uptime % 3600 / 60);
   $('sysInfo').textContent = `Version ${S.version}, Laufzeit ${h} h ${m} min, Bluetooth ${S.hw ? 'verfügbar' : 'fehlt (Demo-Modus)'}`;
+  updateDraft();
 }
 
-function sizeScreen() {
-  if (!S) return;
-  const w = S.settings.display.width, h = S.settings.display.height, box = $('screen');
-  const maxW = box.parentElement.clientWidth - 20, px = Math.max(2, Math.min(12, Math.floor(maxW / w)));
+function fitScreen(box) {
+  const w = S.settings.display.width, h = S.settings.display.height, avail = box.parentElement.clientWidth - 12;
+  if (avail <= 0) return;
+  const px = Math.max(2, Math.min(12, Math.floor(avail / w)));
   box.style.width = px * w + 'px';
   box.style.height = px * h + 'px';
   box.style.setProperty('--px', px + 'px');
   box.style.setProperty('--gap', px >= 5 ? '1px' : '0px');
 }
+function fitScreens() { if (S) document.querySelectorAll('.screen').forEach(fitScreen); }
+function sizeScreen() { fitScreens(); updateDraft(); }
 window.addEventListener('resize', sizeScreen);
 
 function renderDocs() {
@@ -783,9 +852,10 @@ $('briSlider').onchange = () => act('set_brightness', {value: +$('briSlider').va
 $('customColor').onchange = e => act('set_color', {color: e.target.value});
 $('timerStart').onclick = () => act('start_timer', {minutes: +$('timerMins').value, prefix: $('timerPrefix').value.trim()});
 $('timerStop').onclick = () => act('stop_timer');
-$('textSend').onclick = () => act('set_text', {text: $('manualText').value.trim()});
+$('textSend').onclick = async () => { await act('set_text', {text: $('manualText').value.trim()}); textDirty = false; };
 $('manualText').onkeydown = e => { if (e.key === 'Enter') $('textSend').click(); };
-$('animSelect').onchange = $('iconSelect').onchange = () => act('set_appearance', {anim_mode: $('animSelect').value, icon: $('iconSelect').value});
+$('animSelect').onchange = $('iconSelect').onchange = () => { updateDraft(); act('set_appearance', {anim_mode: $('animSelect').value, icon: $('iconSelect').value}); };
+$('customColor').addEventListener('input', () => updateDraft());
 ['combineChk', 'joinSep', 'fbText', 'fbColor'].forEach(id => $(id).onchange = () => act('save_live_config', {combine_active: $('combineChk').checked, join_separator: $('joinSep').value, fallback_text: $('fbText').value, fallback_color: $('fbColor').value}));
 
 async function scan(target) {

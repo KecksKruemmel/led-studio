@@ -746,7 +746,7 @@ class CompactRenderer:
         return 18
 
     @classmethod
-    def build_preview_and_gif(cls, text, w, h, color_hex, style, font_name, custom_path, font_size, speed, icon_name="Keine", direction="left"):
+    def build_preview_and_gif(cls, text, w, h, color_hex, style, font_name, custom_path, font_size, speed, icon_name="Keine", direction="left", out_name="led_compact_anim.gif"):
         w, h = max(8, int(w)), max(8, int(h))
         rgb = cls.hex_to_rgb(color_hex)
         font = cls.get_font(font_name, custom_path, font_size)
@@ -835,7 +835,7 @@ class CompactRenderer:
 
             frames.append(frame)
 
-        out_gif = os.path.join(tempfile.gettempdir(), "led_compact_anim.gif")
+        out_gif = os.path.join(tempfile.gettempdir(), out_name)
         dur_ms = max(45, int(155 - speed))
         frames[0].save(
             out_gif,
@@ -1271,6 +1271,40 @@ class LedWebServerApp:
         return None
 
 
+    def display_text(self, raw_text):
+        text = self.resolve_placeholders(raw_text)
+        return text.upper() if self.store.data["behavior"].get("uppercase", True) else text
+
+    def render_draft(self, raw_text, color_hex, mode, icon_name):
+        acfg = self.store.data["appearance"]
+        dcfg = self.store.data["display"]
+        text = self.display_text(raw_text)
+        w, h = dcfg.get("width", 96), dcfg.get("height", 16)
+        if mode == "audio_beat":
+            _path, frame = CompactRenderer.build_audio_frame(w, h, color_hex, 0.6)
+            buf = io.BytesIO()
+            frame.save(buf, format="PNG")
+            return text, buf.getvalue(), "image/png"
+        if mode == "hw_clock":
+            text = time.strftime("%H:%M")
+        with self.render_lock:
+            path, _frame = CompactRenderer.build_preview_and_gif(
+                text=text or " ",
+                w=w,
+                h=h,
+                color_hex=color_hex,
+                style=mode,
+                font_name=acfg.get("font_name", "DejaVu Sans Mono Fett (Linux)"),
+                custom_path=acfg.get("custom_font_path", ""),
+                font_size=acfg.get("font_size", 12),
+                speed=acfg.get("speed", 75),
+                icon_name=icon_name,
+                direction=self.store.data["behavior"].get("scroll_dir", "left"),
+                out_name="led_draft_preview.gif",
+            )
+            with open(path, "rb") as f:
+                return text, f.read(), "image/gif"
+
     def send_unified_output(self, raw_text, color_hex):
         acfg = self.store.data["appearance"]
         dcfg = self.store.data["display"]
@@ -1278,9 +1312,7 @@ class LedWebServerApp:
         icon_name = acfg.get("icon", "Keine")
         w, h = dcfg.get("width", 96), dcfg.get("height", 16)
 
-        resolved_text = self.resolve_placeholders(raw_text)
-        if self.store.data["behavior"].get("uppercase", True):
-            resolved_text = resolved_text.upper()
+        resolved_text = self.display_text(raw_text)
         self.active_display_text = f"{resolved_text} ({color_hex})"
         self.wall_light.set_color(color_hex)
 
@@ -1740,6 +1772,14 @@ class LedWebServerApp:
             self.store.save()
             self.log(f"Preset '{label}' gespeichert.", "ok")
             return {"ok": True}
+
+        if act == "render_preview":
+            acfg = d["appearance"]
+            mode = data.get("mode") if data.get("mode") in ANIM_MODES.values() else acfg.get("anim_mode", "hw_scroll")
+            icon = data.get("icon") if data.get("icon") in PIXEL_ICONS else acfg.get("icon", "Keine")
+            color = clean_hex(data.get("color"), acfg.get("color", "#ff8a3d"))
+            text, raw, mime = self.render_draft(clean_text(data.get("text"), ""), color, mode, icon)
+            return {"ok": True, "text": text, "mime": mime, "image": base64.b64encode(raw).decode("ascii")}
 
         if act == "move_preset":
             idx = clamp_int(data.get("index"), -1, 10_000, -1)

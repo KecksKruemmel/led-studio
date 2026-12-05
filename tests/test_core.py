@@ -1,3 +1,4 @@
+import base64
 import json
 import os
 import sys
@@ -182,6 +183,17 @@ class AppTests(unittest.TestCase):
         self.assertEqual(ls.weather_word(95), "GEWITTER")
         self.app.weather_cache = ("4C", "REGEN")
         self.assertEqual(self.app.resolve_placeholders("{temp} {weather}"), "4C REGEN")
+
+    def test_render_preview_does_not_touch_display_state(self):
+        before = (self.app.preview_version, self.app.store.data["appearance"]["manual_text"])
+        self.app.weather_cache = ("7C", "KLAR")
+        r = self.act(action="render_preview", text="drau{temp}en {weather}", mode="gif_rainbow", icon="Herz", color="#00ff00")
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["text"], "DRAU7CEN KLAR")
+        self.assertTrue(base64.b64decode(r["image"]).startswith(b"GIF8"))
+        self.assertEqual(before, (self.app.preview_version, self.app.store.data["appearance"]["manual_text"]))
+        r = self.act(action="render_preview", text="x", mode="audio_beat")
+        self.assertEqual(r["mime"], "image/png")
 
     def test_placeholders(self):
         out = self.app.resolve_placeholders("{weekday} {time} {countdown}")
