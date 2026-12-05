@@ -82,6 +82,47 @@ class AppTests(unittest.TestCase):
         self.assertFalse(self.act(action="nope")["ok"])
         self.assertFalse(self.app.handle_action("kein dict")["ok"])
 
+    def capture_sends(self):
+        sent = []
+        self.app.display_worker.queue_latest = lambda fn, *a, **kw: sent.append((a, kw))
+        self.app.connected = True
+        return sent
+
+    def test_gif_modes_send_bytes(self):
+        sent = self.capture_sends()
+        for mode in ("gif_border", "audio_beat"):
+            self.app.store.data["appearance"]["anim_mode"] = mode
+            self.app.send_unified_output("HALLO", "#ff0000")
+            (method, data, ext), _kw = sent[-1]
+            self.assertEqual((method, ext), ("send_image_hex", ".gif"))
+            self.assertTrue(bytes.fromhex(data).startswith(b"GIF8"))
+
+    def test_hw_effects_use_send_text(self):
+        sent = self.capture_sends()
+        for mode, anim in (("hw_scroll", 1), ("hw_blink", 5), ("hw_fade", 6), ("hw_snow", 7), ("hw_rainbow", 1)):
+            self.app.store.data["appearance"]["anim_mode"] = mode
+            self.app.send_unified_output("HALLO", "#ff0000")
+            (method, _text), kw = sent[-1]
+            self.assertEqual((method, kw["animation"]), ("send_text", anim))
+        self.assertEqual(kw["rainbow_mode"], 1)
+
+    def test_countdown_coarse_for_gif(self):
+        self.assertEqual(self.app.countdown_str(125), "02:05")
+        self.app.store.data["appearance"]["anim_mode"] = "gif_scroll"
+        self.assertEqual(self.app.countdown_str(125), "3 MIN")
+        self.assertEqual(self.app.countdown_str(60), "1 MIN")
+
+    def test_device_size_and_resend_on_connect(self):
+        sent = self.capture_sends()
+        self.app.store.data["live_activity"]["enabled"] = False
+        self.app.store.data["appearance"]["anim_mode"] = "hw_scroll"
+        self.app.send_unified_output("HALLO", "#ff0000")
+        sent.clear()
+        self.app.display_worker.device_size = (64, 16)
+        self.app.on_display_state(True, "AA:BB:CC:DD:EE:FF", "Test")
+        self.assertEqual(self.app.store.data["display"]["width"], 64)
+        self.assertEqual(len(sent), 1)
+
     def test_preset_crud(self):
         n = len(self.app.store.data["door_presets"])
         self.assertTrue(self.act(action="save_preset", label="Test", text="HALLO", color="#123456")["ok"])

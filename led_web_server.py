@@ -36,15 +36,10 @@ except ImportError:
     HW_AVAILABLE = False
     BleakClient = BleakScanner = Client = pypixelcolor = None
 
-TextAnimation = getattr(pypixelcolor, "TextAnimation", None)
-ResizeMethod = getattr(pypixelcolor, "ResizeMethod", None)
-for _name in ("TextAnimation", "ResizeMethod"):
-    if globals()[_name] is None and HW_AVAILABLE:
-        try:
-            mod = __import__("pypixelcolor.commands", fromlist=[_name])
-            globals()[_name] = getattr(mod, _name)
-        except Exception:
-            pass
+try:
+    from pypixelcolor.commands.send_image import ResizeMethod
+except Exception:
+    ResizeMethod = None
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.environ.get("LED_DATA_DIR", BASE_DIR)
@@ -54,14 +49,20 @@ LOG_FILE = os.path.join(DATA_DIR, "led_studio.log")
 VERSION = "2.0"
 
 ANIM_MODES = {
-    "Fluessiger Lauftext (Hardware, 100% stabil)": "hw_scroll",
-    "GIF Lauftext + Pixel Icon": "gif_scroll",
-    "Laufrahmen + Puls + Icon (GIF)": "gif_border",
-    "Scanner Balken + Icon (GIF)": "gif_scanner",
-    "Regenbogen Welle + Icon (GIF)": "gif_rainbow",
-    "Musik & Sound Visualizer (Live Takt)": "audio_beat",
-    "Display Uhrzeit": "hw_clock",
+    "Laufschrift": "hw_scroll",
+    "Laufschrift Regenbogen": "hw_rainbow",
+    "Blinken": "hw_blink",
+    "Atmen": "hw_fade",
+    "Schneeflocken": "hw_snow",
+    "Laufschrift mit Icon (GIF)": "gif_scroll",
+    "Rahmen mit Puls (GIF)": "gif_border",
+    "Scanner (GIF)": "gif_scanner",
+    "Regenbogen-Welle (GIF)": "gif_rainbow",
+    "Musik-Visualizer": "audio_beat",
+    "Uhr": "hw_clock",
 }
+HW_TEXT_ANIM = {"hw_scroll": None, "hw_rainbow": None, "hw_blink": 5, "hw_fade": 6, "hw_snow": 7}
+GIF_GAP = 3.0
 
 FONTS_MAP = {
     "DejaVu Sans Mono Fett (Linux)": [
@@ -729,6 +730,13 @@ class CompactRenderer:
         return out_png, frame
 
     @classmethod
+    def build_audio_gif(cls, w, h, color_hex):
+        frames = [cls.build_audio_frame(w, h, color_hex, 0.35 + 0.6 * abs(math.sin(i * 0.9)))[1] for i in range(10)]
+        buf = io.BytesIO()
+        frames[0].save(buf, format="GIF", save_all=True, append_images=frames[1:], duration=120, loop=0)
+        return buf.getvalue()
+
+    @classmethod
     def _draw_icon(cls, img, icon_name, rgb, pulse=1.0):
         grid = PIXEL_ICONS.get(icon_name, [])
         if not grid:
@@ -789,7 +797,7 @@ class CompactRenderer:
             d = ImageDraw.Draw(mask)
             d.text((draw_x, y_pos), text, fill=255, font=font)
 
-            if style == "gif_rainbow":
+            if style in ("gif_rainbow", "hw_rainbow"):
                 for yy in range(h):
                     for xx in range(text_x_start, w):
                         mv = mask.getpixel((xx, yy))
@@ -827,11 +835,16 @@ class CompactRenderer:
                         frame.putpixel((xx, h - 1), rgb)
 
             else:
+                c_txt = rgb
+                if style == "hw_blink" and fi % 6 >= 3:
+                    c_txt = (0, 0, 0)
+                elif style == "hw_fade":
+                    c_txt = tuple(int(v * (pulse - 0.3) / 0.7) for v in rgb)
                 for yy in range(h):
                     for xx in range(text_x_start, w):
                         mv = mask.getpixel((xx, yy))
                         if isinstance(mv, int) and mv >= 115:
-                            frame.putpixel((xx, yy), rgb)
+                            frame.putpixel((xx, yy), c_txt)
 
             frames.append(frame)
 
@@ -890,6 +903,7 @@ class DisplayWorker(threading.Thread):
         self.event = threading.Event()
         self.busy = False
         self.last_error = ""
+        self.device_size = None
 
     def queue_latest(self, fn, *args, **kwargs):
         with self.lock:
@@ -938,6 +952,11 @@ class DisplayWorker(threading.Thread):
             self.client.connect()
         self.connected_mac = mac
         self.connected_name = name or mac
+        try:
+            info = self.client.get_device_info()
+            self.device_size = (int(info.width), int(info.height))
+        except Exception:
+            self.device_size = None
         if hasattr(self.client, "set_brightness"):
             try:
                 self.client.set_brightness(int(brightness))
@@ -969,6 +988,8 @@ class DisplayWorker(threading.Thread):
         fn = getattr(self.client, method, None)
         if fn:
             fn(*args, **kwargs)
+            if method == "send_image_hex":
+                time.sleep(GIF_GAP)
 
 
 class WallLightWorker(threading.Thread):
@@ -1112,6 +1133,8 @@ def setup_logging():
     for handler in (RotatingFileHandler(LOG_FILE, maxBytes=512 * 1024, backupCount=2, encoding="utf-8"), logging.StreamHandler(sys.stdout)):
         handler.setFormatter(fmt)
         LOGGER.addHandler(handler)
+        logging.getLogger("pypixelcolor").addHandler(handler)
+    logging.getLogger("pypixelcolor").setLevel(logging.DEBUG if os.environ.get("LED_DEBUG") else logging.INFO)
 
 
 class LedWebServerApp:
@@ -1138,6 +1161,7 @@ class LedWebServerApp:
 
         self.countdown_end = 0.0
         self.countdown_label_prefix = self.store.data["timer"]["prefix"]
+        self.last_output = None
 
         self.reconnect_fails = 0
         self.next_reconnect = 0.0
@@ -1210,10 +1234,17 @@ class LedWebServerApp:
         self.connected = state
         self.connected_name = name or mac
         if state and mac:
-            self.store.data["display"]["mac"] = mac
-            self.store.data["display"]["name"] = name
+            d = self.store.data["display"]
+            d["mac"] = mac
+            d["name"] = name
+            size = self.display_worker.device_size
+            if size and size != (d.get("width"), d.get("height")):
+                d["width"], d["height"] = size
+                self.log(f"Displaygröße erkannt: {size[0]} x {size[1]}", "ok")
             self.store.save()
             self.last_sig = None
+            if self.last_output and self.countdown_end <= 0 and not self.store.data["live_activity"].get("enabled"):
+                self.send_unified_output(*self.last_output)
 
     def update_remote_pc_status(self, payload):
         try:
@@ -1242,10 +1273,14 @@ class LedWebServerApp:
             hours = int((time.time() - self.started_at) // 3600)
             txt = txt.replace("{uptime}", f"{hours}h")
         if "{countdown}" in txt:
-            rem = max(0, int(self.countdown_end - time.time()))
-            mm, ss = divmod(rem, 60)
-            txt = txt.replace("{countdown}", f"{mm:02d}:{ss:02d}")
+            txt = txt.replace("{countdown}", self.countdown_str(max(0, int(self.countdown_end - time.time()))))
         return txt
+
+    def countdown_str(self, rem):
+        if self.store.data["appearance"].get("anim_mode", "").startswith("gif_"):
+            return f"{-(-rem // 60)} MIN"
+        mm, ss = divmod(rem, 60)
+        return f"{mm:02d}:{ss:02d}"
 
     def set_preview(self, data, mime):
         self.preview_bytes = data
@@ -1312,11 +1347,16 @@ class LedWebServerApp:
         icon_name = acfg.get("icon", "Keine")
         w, h = dcfg.get("width", 96), dcfg.get("height", 16)
 
+        self.last_output = (raw_text, color_hex)
         resolved_text = self.display_text(raw_text)
         self.active_display_text = f"{resolved_text} ({color_hex})"
         self.wall_light.set_color(color_hex)
 
+        gif_kw = {"resize_method": ResizeMethod.FIT} if ResizeMethod else {}
         if mode == "audio_beat":
+            if self.connected:
+                data = CompactRenderer.build_audio_gif(w, h, color_hex).hex()
+                self.display_worker.queue_latest(self.display_worker.send_cmd, "send_image_hex", data, ".gif", **gif_kw)
             return
 
         with self.render_lock:
@@ -1334,24 +1374,28 @@ class LedWebServerApp:
                 direction=self.store.data["behavior"].get("scroll_dir", "left"),
             )
             with open(gif_path, "rb") as f:
-                self.set_preview(f.read(), "image/gif")
+                gif_bytes = f.read()
+            self.set_preview(gif_bytes, "image/gif")
 
         if not self.connected:
             return
 
         if mode == "hw_clock":
             self.display_worker.queue_latest(self.display_worker.send_cmd, "set_clock_mode", style=1, format_24=True)
-        elif mode == "hw_scroll":
+        elif mode in HW_TEXT_ANIM:
             hw_text = CompactRenderer.to_hw_safe_text(resolved_text, dcfg.get("ascii_umlauts", True))
-            formatted = f"[{color_hex}]{hw_text}[/]"
-            kw = {"speed": int(acfg.get("speed", 75))}
-            anim_name = "SCROLL_RIGHT" if self.store.data["behavior"].get("scroll_dir") == "right" else "SCROLL_LEFT"
-            if TextAnimation and anim_name in TextAnimation.__members__:
-                kw["animation"] = TextAnimation[anim_name]
+            anim = HW_TEXT_ANIM[mode]
+            if anim is None:
+                anim = 2 if self.store.data["behavior"].get("scroll_dir") == "right" else 1
+            kw = {"speed": int(acfg.get("speed", 75)), "animation": anim}
+            if mode == "hw_rainbow":
+                kw["rainbow_mode"] = 1
+                formatted = hw_text
+            else:
+                formatted = f"[{color_hex}]{hw_text}[/]"
             self.display_worker.queue_latest(self.display_worker.send_cmd, "send_text", formatted, **kw)
         else:
-            kw = {"resize_method": ResizeMethod.FIT} if ResizeMethod else {}
-            self.display_worker.queue_latest(self.display_worker.send_cmd, "send_image", gif_path, **kw)
+            self.display_worker.queue_latest(self.display_worker.send_cmd, "send_image_hex", gif_bytes.hex(), ".gif", **gif_kw)
 
 
     def telemetry_and_mc_loop(self):
@@ -1419,8 +1463,7 @@ class LedWebServerApp:
                     self.store.data["live_activity"]["enabled"] = True
                     self.store.save()
             else:
-                mm, ss = divmod(rem, 60)
-                cd_txt = f"{self.countdown_label_prefix} {mm:02d}:{ss:02d}"
+                cd_txt = f"{self.countdown_label_prefix} {self.countdown_str(rem)}"
                 sig = ("countdown", cd_txt)
                 if sig != self.last_sig:
                     self.last_sig = sig
@@ -1466,11 +1509,8 @@ class LedWebServerApp:
                 col = self.store.data["appearance"].get("color", "#ff8a3d")
                 w = self.store.data["display"].get("width", 96)
                 h = self.store.data["display"].get("height", 16)
-                png_path, frame = CompactRenderer.build_audio_frame(w, h, col, peak)
+                _path, frame = CompactRenderer.build_audio_frame(w, h, col, peak)
                 self.update_preview_image(frame)
-                if self.connected:
-                    kw = {"resize_method": ResizeMethod.FIT} if ResizeMethod else {}
-                    self.display_worker.queue_latest(self.display_worker.send_cmd, "send_image", png_path, **kw)
             except Exception as e:
                 self.log(f"Visualizer Fehler: {e}", "err")
             time.sleep(0.35)

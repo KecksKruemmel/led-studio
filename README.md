@@ -23,7 +23,8 @@ Webserver für ein Bluetooth-LED-Display als Türschild. Läuft auf einem kleine
 
 **Anzeige**
 
-- Lauftext direkt auf dem Display oder als GIF mit Rahmen, Scanner, Regenbogen und Pixel-Icon
+- Effekte, die das Display selbst abspielt: Laufschrift, Regenbogen, Blinken, Atmen, Schneeflocken
+- GIF-Animationen mit Rahmen, Scanner, Regenbogen-Welle und Pixel-Icon
 - Musik-Visualizer und Uhr
 - Presets mit Text, Farbe, Animation und Icon, sortiert nach Kategorien
 - Live-Vorschau im Browser im Look der LED-Matrix, schon beim Tippen und bevor etwas gesendet wird
@@ -57,7 +58,7 @@ Webserver für ein Bluetooth-LED-Display als Türschild. Läuft auf einem kleine
 
 ## Hardware
 
-- Bluetooth-LED-Matrix, die von [pypixelcolor](https://pypi.org/project/pypixelcolor/) unterstützt wird. Entwickelt mit einem 96 x 16 Pixel Display, die Größe ist einstellbar.
+- Bluetooth-LED-Matrix, die von [pypixelcolor](https://pypi.org/project/pypixelcolor/) unterstützt wird. Die Größe des Displays wird beim Verbinden erkannt.
 - Linux-Rechner mit Bluetooth LE und BlueZ, zum Beispiel ein Raspberry Pi
 - Optional ein Wandlicht: Bluetooth-Streifen, Govee (LAN-Steuerung an) oder WLED
 
@@ -167,6 +168,8 @@ Alle Einstellungen lassen sich in der Oberfläche ändern und liegen in `led_set
 **Das Display wird nicht gefunden.** Das Display nimmt nur eine Verbindung an. Die Handy-App oder ein anderer Rechner darf nicht gleichzeitig verbunden sein. Eine hängende Verbindung des eigenen Bluetooth-Dienstes löst der Server selbst. Von Hand geht das mit `bluetoothctl disconnect <adresse>`.
 
 **Oben steht Demo-Modus.** Die Pakete `bleak` und `pypixelcolor` fehlen. In der richtigen Umgebung `pip install -r requirements.txt` ausführen.
+
+**GIF-Animationen erscheinen verzögert.** Ein GIF wird per Bluetooth übertragen und braucht ein paar Sekunden. Für Text, der sich oft ändert, wie der Timer mit Sekunden, sind die Effekte des Displays besser geeignet. In GIF-Modi zeigt der Timer deshalb nur volle Minuten.
 
 **Umlaute fehlen auf dem Display.** Unter **Einstellungen** die Option **Umlaute ersetzen** einschalten, dann wird aus ä ein ae.
 
