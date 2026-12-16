@@ -1,0 +1,68 @@
+name: 🐛 Bug melden / Report a bug
+description: Etwas funktioniert nicht / Something is broken
+labels:
+- bug
+body:
+- type: textarea
+  id: what
+  attributes:
+    label: Was ist passiert? / What happened?
+  validations:
+    required: true
+- type: textarea
+  id: steps
+  attributes:
+    label: Wie kann ich es nachmachen? / Steps to reproduce
+    placeholder: '1. ...
+
+      2. ...
+
+      3. ...'
+  validations:
+    required: true
+- type: input
+  id: version
+  attributes:
+    label: Version
+    placeholder: z. B. 2.2
+  validations:
+    required: true
+- type: input
+  id: display
+  attributes:
+    label: LED Display
+    placeholder: Modell / Model
+  validations:
+    required: true
+- type: input
+  id: system
+  attributes:
+    label: System
+    placeholder: z. B. Raspberry Pi 4
+  validations:
+    required: true
+- type: dropdown
+  id: how
+  attributes:
+    label: Gesteuert über / Controlled via
+    options:
+    - Browser
+    - Home Assistant
+    - Stream Deck
+    - Anderes / Other
+  validations:
+    required: true
+- type: textarea
+  id: log
+  attributes:
+    label: Log
+    description: Keine Tokens oder Passwörter einfügen / Do not paste tokens or passwords
+    render: text
+  validations:
+    required: false
+- type: textarea
+  id: media
+  attributes:
+    label: Screenshot oder Video / Screenshot or video
+  validations:
+    required: false
