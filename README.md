@@ -1,10 +1,20 @@
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/brand/banner-still.webp">
+  <img src="docs/brand/banner.webp" width="100%" alt="LED Studio">
+</picture>
+
 # LED Studio
 
 Webserver für ein Bluetooth-LED-Display als Türschild. Läuft auf einem kleinen Linux-Rechner mit Bluetooth, zum Beispiel einem Raspberry Pi, und wird über den Browser, per HTTP oder aus Home Assistant gesteuert.
 
-![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-blue)
-![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB)
-![Plattform: Linux](https://img.shields.io/badge/Plattform-Linux-lightgrey)
+![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-ff3b2a?style=flat-square&labelColor=0c0b10&logoColor=white)
+![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-ff3b2a?style=flat-square&labelColor=0c0b10&logoColor=white)
+![Plattform: Linux](https://img.shields.io/badge/Plattform-Linux-ff3b2a?style=flat-square&labelColor=0c0b10&logoColor=white)
+
+<p align="center">
+  <a href="https://github.com/KecksKruemmel/led-studio/releases/latest"><img src="docs/brand/dl_red.webp" height="46" alt="Herunterladen"></a>
+  <a href="https://discord.gg/bPB3p9ranD"><img src="docs/brand/discord.webp" height="46" alt="Discord"></a>
+</p>
 
 ![Steuerung](docs/steuerung.png)
 
