@@ -1,26 +1,26 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-style="normal" data-look="dunkel">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LED Studio</title>
 <style>
-:root {
-  --bg: #f4f4f2; --surface: #ffffff; --line: #d9d9d4; --text: #1d1d1b; --muted: #6b6b66;
-  --accent: #2f6fed; --accent-text: #ffffff; --ok: #1f8a4c; --err: #c0392b; --field: #ffffff; --hover: #ececE8;
-  color-scheme: light;
-}
-:root[data-theme="dark"] {
-  --bg: #17171a; --surface: #1f1f23; --line: #34343a; --text: #e8e8e4; --muted: #9a9a94;
-  --ok: #4cc27f; --err: #ef6b5c; --field: #16161a; --hover: #2a2a30;
-  color-scheme: dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #17171a; --surface: #1f1f23; --line: #34343a; --text: #e8e8e4; --muted: #9a9a94;
-    --ok: #4cc27f; --err: #ef6b5c; --field: #16161a; --hover: #2a2a30;
-    color-scheme: dark;
-  }
+[data-look="dunkel"]{--plate:#131416;--key:#1c1d20;--text:#ececee;--muted:#9195a0;--accent:#ffa76b;--well:#0d0e10;color-scheme:dark}
+[data-look="hell"]{--plate:#fafafb;--key:#ffffff;--text:#1b1c1f;--muted:#646872;--accent:#c2511a;--well:#f0f0f3;color-scheme:light}
+[data-look="keks"]{--plate:#1b1512;--key:#281f19;--text:#f4e9dc;--muted:#a8937f;--accent:#e8a95b;--well:#14100d;color-scheme:dark}
+[data-look="mocha"]{--plate:#1e1e2e;--key:#2a2a3c;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--well:#181825;color-scheme:dark}
+[data-look="latte"]{--plate:#eff1f5;--key:#fafbfd;--text:#4c4f69;--muted:#6c6f85;--accent:#8839ef;--well:#e6e9ef;color-scheme:light}
+[data-look="rose"]{--plate:#191724;--key:#24213a;--text:#e0def4;--muted:#908caa;--accent:#ebbcba;--well:#13111c;color-scheme:dark}
+[data-look="tokyo"]{--plate:#1a1b26;--key:#24283b;--text:#c0caf5;--muted:#8790b8;--accent:#7aa2f7;--well:#16161e;color-scheme:dark}
+[data-look="nord"]{--plate:#2e3440;--key:#3b4252;--text:#eceff4;--muted:#a9b3c5;--accent:#88c0d0;--well:#292e39;color-scheme:dark}
+[data-look="wald"]{--plate:#2d353b;--key:#3a454a;--text:#d3c6aa;--muted:#a9b5ab;--accent:#a7c080;--well:#232a2e;color-scheme:dark}
+[data-look="gruvbox"]{--plate:#282828;--key:#35312e;--text:#ebdbb2;--muted:#a89984;--accent:#fe8019;--well:#1d2021;color-scheme:dark}
+[data-look="minze"]{--plate:#111816;--key:#1b2521;--text:#e6f2ec;--muted:#8aa399;--accent:#7fd1b0;--well:#0c1210;color-scheme:dark}
+[data-look="himbeere"]{--plate:#191114;--key:#271b20;--text:#f5e6ea;--muted:#a88c94;--accent:#ee7a98;--well:#130c0f;color-scheme:dark}
+:root { --accent-text: #ffffff; --ok: light-dark(#1f8a4c, #4cc27f); --err: light-dark(#c0392b, #ef6b5c); }
+:root[data-style="normal"] {
+  --bg: var(--plate); --surface: var(--key); --line: color-mix(in srgb, var(--text) 10%, transparent);
+  --field: color-mix(in srgb, var(--well) 70%, var(--plate)); --hover: color-mix(in srgb, var(--text) 6%, var(--key)); --chosen: color-mix(in srgb, var(--text) 9%, transparent);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, "Segoe UI", sans-serif; padding: 0 16px 60px; overflow-x: hidden; }
@@ -66,7 +66,7 @@ input[type=color] { width: 36px; height: 30px; padding: 1px; border: 1px solid v
 .field > span small { display: block; color: var(--muted); font-size: 12px; }
 .field input[type=number] { width: 84px; }
 .preview { background: #050505; border-radius: 4px; padding: 10px; }
-.screen { position: relative; margin: 0 auto; max-width: 100%; }
+.screen { position: relative; margin: 0 auto; max-width: 100%; overflow: hidden; }
 .screen img { display: block; width: 100%; image-rendering: pixelated; }
 .screen::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background-image: linear-gradient(to right, #050505 var(--gap, 1px), transparent var(--gap, 1px)), linear-gradient(to bottom, #050505 var(--gap, 1px), transparent var(--gap, 1px));
@@ -85,7 +85,7 @@ input[type=color] { width: 36px; height: 30px; padding: 1px; border: 1px solid v
 .preset { position: relative; display: block; padding: 8px 10px; border: 1px solid var(--line); border-radius: 5px; cursor: pointer; min-width: 0; }
 .preset .sub { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; padding-left: 18px; }
 .preset:hover { background: var(--hover); }
-.preset.cur { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.preset.cur { border-color: var(--accent); }
 .preset .n { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .preset .n span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pc { flex: none; width: 10px; height: 10px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(128,128,128,.5); }
@@ -100,7 +100,7 @@ table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 th { color: var(--muted); font-weight: 500; font-size: 12px; }
 .sched { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 0; border-bottom: 1px solid var(--line); }
-.sched.live { box-shadow: inset 3px 0 0 var(--ok); padding-left: 10px; }
+.sched.live b { color: var(--ok); }
 .bar { height: 4px; background: var(--line); border-radius: 2px; margin-top: 8px; overflow: hidden; }
 .bar div { height: 100%; background: var(--accent); transition: width 1s linear; }
 pre { background: var(--field); border: 1px solid var(--line); border-radius: 5px; padding: 9px; font: 12px/1.5 ui-monospace, Consolas, monospace; overflow-x: auto; }
@@ -114,10 +114,130 @@ pre { background: var(--field); border: 1px solid var(--line); border-radius: 5p
 .toast { background: var(--text); color: var(--bg); padding: 8px 12px; border-radius: 5px; font-size: 13px; }
 .toast.err { background: var(--err); color: #fff; }
 .savebar { position: sticky; bottom: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; grid-column: 1 / -1; }
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 8px; background: var(--field); border: 1px solid var(--line); }
+.seg button { border: 0; border-radius: 6px; padding: 4px 14px; background: none; color: var(--muted); }
+.seg button.on { background: var(--chosen); color: var(--text); }
+.themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; margin-top: 10px; }
+.theme { padding: 4px; border-radius: 10px; font-size: 12px; text-align: left; }
+.theme .mini { display: grid; grid-template-columns: 28% 1fr; height: 62px; border-radius: 7px; overflow: hidden; background: var(--well); }
+.theme .bars { display: grid; gap: 5px; align-content: start; padding: 11px 7px; }
+.theme .bars i { height: 3px; border-radius: 2px; background: var(--muted); }
+.theme .bars i:first-child { background: var(--text); }
+.theme .sheet { padding: 8px; background: var(--plate); border-radius: 6px 0 0 6px; }
+.theme .sheet span { display: block; position: relative; height: 100%; border-radius: 4px; background: var(--key); }
+.theme .sheet span::before { content: ""; position: absolute; left: 7px; top: 8px; width: 45%; height: 3px; border-radius: 2px; background: var(--text); }
+.theme .sheet span::after { content: ""; position: absolute; right: 6px; bottom: 6px; width: 20px; height: 9px; border-radius: 3px; background: var(--accent); }
+.theme .name { display: block; padding: 6px 5px 3px; }
+.wide { grid-column: 1 / -1; }
+nav svg { display: none; }
+.page { display: none; }
+[data-style="normal"] body { padding: 0; background: var(--well); font-family: "Segoe UI Variable Text", system-ui, "Segoe UI", sans-serif; }
+[data-style="normal"] .wrap { max-width: none; display: grid; grid-template-columns: 212px minmax(0, 1fr); min-height: 100vh; }
+[data-style="normal"] .side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 14px; padding: 20px 10px 18px; }
+[data-style="normal"] header { display: contents; }
+[data-style="normal"] h1 { padding: 0 10px; font-size: 15px; overflow-wrap: anywhere; }
+[data-style="normal"] .status { order: 3; margin-top: auto; flex-direction: column; gap: 4px; padding: 0 10px; font-size: 12px; }
+[data-style="normal"] .status b { font-weight: 500; }
+[data-style="normal"] nav { flex-direction: column; margin: 0; border: 0; }
+[data-style="normal"] nav svg { display: block; flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+[data-style="normal"] nav button { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 10px; border: 0; border-radius: 8px; font-size: 13px; text-align: left; transition: background-color .12s, color .12s; }
+[data-style="normal"] nav button:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
+[data-style="normal"] nav button.active { background: var(--chosen); font-weight: 500; }
+[data-style="normal"] main { min-width: 0; margin: 8px 8px 8px 0; padding: 22px 26px 40px; border: 1px solid var(--line); border-radius: 12px; background: var(--plate); }
+[data-style="normal"] .panel { padding: 0; max-width: 1240px; }
+[data-style="normal"] #tab-settings.active, [data-style="normal"] #tab-auto.active { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-style="normal"] .page { display: block; grid-column: 1 / -1; }
+[data-style="normal"] .page h2 { font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+[data-style="normal"] .page p { color: var(--muted); font-size: 13px; }
+[data-style="normal"] .card { border-radius: 10px; padding: 16px; }
+[data-style="normal"] .card h2 { font-size: 14px; }
+[data-style="normal"] .field { padding: 10px 0; }
+[data-style="normal"] :is(button, .btn, .preset, .tag, .log, pre, .pick) { border-radius: 8px; }
+[data-style="normal"] :is(.tags, .swatches, .pick, p) + .row { margin-top: 12px; }
+[data-style="normal"] .seg button { border-radius: 6px; }
+[data-style="normal"] .theme { border-radius: 10px; }
+[data-style="normal"] :is(input[type=text], input[type=number], input[type=time], input[type=password], input[type=color], select) { border-radius: 7px; }
+[data-style="normal"] button.primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--text)); filter: none; }
+[data-style="normal"] .tag.on { background: var(--chosen); border-color: transparent; color: var(--text); }
+[data-style="normal"] .theme[aria-pressed=true] { outline: 2px solid var(--root-accent); outline-offset: -1px; }
+[data-style="normal"] .savebar { border-radius: 10px; bottom: 16px; margin: 0; box-shadow: 0 8px 24px -12px #0008; }
+[data-style="normal"] .field input[type=checkbox] { appearance: none; width: 36px; height: 20px; margin: 0; border-radius: 10px; cursor: pointer; background: color-mix(in srgb, var(--text) 26%, transparent); transition: background-color .15s; }
+[data-style="normal"] .field input[type=checkbox]::before { content: ""; display: block; width: 14px; height: 14px; margin: 3px; border-radius: 50%; background: #fff; transition: transform .15s; }
+[data-style="normal"] .field input[type=checkbox]:checked { background: var(--accent); }
+[data-style="normal"] .field input[type=checkbox]:checked::before { transform: translateX(16px); background: var(--accent-text); }
+[data-style="normal"] input[type=checkbox] { accent-color: var(--accent); }
+[data-style="normal"] :is(input, select, button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (max-width: 860px) {
+  [data-style="normal"] .wrap { display: block; }
+  [data-style="normal"] .side { position: sticky; z-index: 20; height: auto; gap: 8px; padding: 12px 10px 8px; background: var(--well); }
+  [data-style="normal"] .status { order: 0; margin: 0; flex-direction: row; gap: 4px 12px; }
+  [data-style="normal"] .page { order: -2; }
+  [data-style="normal"] nav { flex-direction: row; }
+  [data-style="normal"] main { margin: 0; padding: 18px 14px 40px; border-width: 1px 0 0; }
+  [data-style="normal"] #tab-settings.active, [data-style="normal"] #tab-auto.active { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { [data-style="normal"] * { transition: none !important; } }
+:root[data-style="retro"] {
+  --bg: #c6c7cb; --surface: #d3d4d8; --line: #a3a4ab; --text: #1d1d21; --muted: #55565e; --field: #121215; --hover: #f1f1f3; color-scheme: light;
+  --key: linear-gradient(#f0f0f2, #d2d3d7); --keyedge: #8f9098; --lift: #ffffffcc; --drop: #00000055; --shown: #ffb891; --accent: #e08a55; --steel: #74757d; --brush: #00000009;
+}
+:root[data-style="retro"][data-theme="dark"] {
+  --bg: #25252a; --surface: #2a2a30; --line: #3e3f46; --text: #ece9e4; --muted: #9b9aa1; --accent: #ffb891; --field: #0d0d10; --hover: #42434a; color-scheme: dark;
+  --key: linear-gradient(#393a41, #2b2c31); --keyedge: #17171a; --lift: #ffffff24; --drop: #000000a6; --steel: #5c5d65; --brush: #ffffff06;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-style="retro"]:not([data-theme="light"]) {
+    --bg: #25252a; --surface: #2a2a30; --line: #3e3f46; --text: #ece9e4; --muted: #9b9aa1; --accent: #ffb891; --field: #0d0d10; --hover: #42434a; color-scheme: dark;
+    --key: linear-gradient(#393a41, #2b2c31); --keyedge: #17171a; --lift: #ffffff24; --drop: #000000a6; --steel: #5c5d65; --brush: #ffffff06;
+  }
+}
+[data-style="retro"] body { background: repeating-linear-gradient(0deg, var(--brush) 0 1px, transparent 1px 3px), var(--bg); }
+[data-style="retro"] h1, [data-style="retro"] .card h2, [data-style="retro"] nav button, [data-style="retro"] th { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; }
+[data-style="retro"] .card, [data-style="retro"] .savebar {
+  --screw: radial-gradient(circle, #0c0c0e 0 2px, #6f7078 2.6px 4px, #2c2c31 4.6px 5.4px, transparent 6px);
+  background: var(--screw) 5px 5px / 12px 12px no-repeat, var(--screw) calc(100% - 5px) 5px / 12px 12px no-repeat,
+    var(--screw) 5px calc(100% - 5px) / 12px 12px no-repeat, var(--screw) calc(100% - 5px) calc(100% - 5px) / 12px 12px no-repeat, var(--surface);
+  border-color: var(--keyedge); border-radius: 9px; padding: 20px; box-shadow: inset 0 1px 0 var(--lift), 0 3px 8px -2px var(--drop);
+}
+[data-style="retro"] .tags + .row { margin-top: 10px; }
+[data-style="retro"] nav { gap: 6px; border-bottom: 1px solid var(--line); padding: 4px 2px 12px; }
+[data-style="retro"] button, [data-style="retro"] .btn, [data-style="retro"] .tag, [data-style="retro"] .preset, [data-style="retro"] nav button {
+  background: var(--key); border: 1px solid var(--keyedge); border-radius: 7px; box-shadow: inset 0 1px 0 var(--lift), 0 2px 4px -1px var(--drop);
+}
+[data-style="retro"] button:hover, [data-style="retro"] .btn:hover, [data-style="retro"] .tag:hover, [data-style="retro"] .preset:hover { background: var(--hover); }
+[data-style="retro"] button:active, [data-style="retro"] .btn:active, [data-style="retro"] .tag:active { box-shadow: inset 0 2px 5px var(--drop); transform: translateY(1px); }
+[data-style="retro"] button.primary, [data-style="retro"] .tag.on, [data-style="retro"] nav button.active, [data-style="retro"] .preset.cur {
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 55%, transparent), transparent 75%), var(--key);
+  color: var(--text); border-color: var(--keyedge); box-shadow: inset 0 1px 4px var(--drop), 0 0 10px -3px var(--accent);
+}
+[data-style="retro"] input:is([type=text], [type=number], [type=time], [type=password]), [data-style="retro"] select,
+[data-style="retro"] .log, [data-style="retro"] pre, [data-style="retro"] .pick, [data-style="retro"] .preview {
+  background: var(--field); color: #ece9e4; border: 2px solid var(--steel); border-radius: 7px; box-shadow: inset 0 2px 6px #000c; color-scheme: dark;
+}
+[data-style="retro"] .log, [data-style="retro"] pre { color: var(--shown); }
+[data-style="retro"] .log .ok { color: #7fd68a; } [data-style="retro"] .log .err { color: #ff8a78; }
+[data-style="retro"] input[type=checkbox] {
+  appearance: none; width: 44px; height: 24px; margin: 0; border: 2px solid var(--steel); border-radius: 7px; cursor: pointer; background: #0d0d10; box-shadow: inset 0 2px 4px #000c; transition: background-color .15s;
+}
+[data-style="retro"] input[type=checkbox]::before {
+  content: ""; display: block; width: 18px; height: 16px; margin: 2px; border-radius: 4px; transition: transform .15s;
+  background: linear-gradient(90deg, transparent 5px, #55565c 5px 6px, transparent 6px 8.5px, #55565c 8.5px 9.5px, transparent 9.5px 12px, #55565c 12px 13px, transparent 13px), linear-gradient(#d2d2d6, #8f9097);
+}
+[data-style="retro"] input[type=checkbox]:checked { background: color-mix(in srgb, var(--accent) 65%, #0d0d10); }
+[data-style="retro"] input[type=checkbox]:checked::before { transform: translateX(18px); }
+[data-style="retro"] input[type=range] { appearance: none; height: 26px; background: linear-gradient(var(--field), var(--field)) center / 100% 6px no-repeat; }
+[data-style="retro"] input[type=range]::-webkit-slider-thumb { appearance: none; width: 16px; height: 24px; border-radius: 4px; border: 1px solid #1a1a1d; background: linear-gradient(transparent 10px, #ffb891 10px 12px, transparent 12px), linear-gradient(#d2d2d6, #8f9097); box-shadow: 0 2px 4px #0009; }
+[data-style="retro"] .dot { width: 11px; height: 11px; border: 2px solid var(--steel); box-shadow: 0 0 6px -1px var(--err); } [data-style="retro"] .dot.on { box-shadow: 0 0 7px var(--ok); }
+[data-style="retro"] .bar { height: 10px; border-radius: 3px; background: var(--field); } [data-style="retro"] .bar div { background: repeating-linear-gradient(90deg, var(--accent) 0 5px, transparent 5px 7px); }
+@media (prefers-reduced-motion: reduce) { [data-style="retro"] * { transition: none !important; } }
+[data-style="retro"] .theme { padding: 6px; }
+[data-style="retro"] :is(.theme[aria-pressed=true], .seg button.on) { color: var(--text); background: radial-gradient(ellipse at center, color-mix(in srgb, var(--root-accent) 55%, transparent), transparent 75%), var(--key); }
 </style>
+<script>try { const u = JSON.parse(localStorage.getItem('led_look')); if (u) Object.assign(document.documentElement.dataset, u); } catch (e) {}</script>
 </head>
 <body>
 <div class="wrap">
+  <div class="side">
   <header>
     <h1 id="brand">LED Studio</h1>
     <div class="status">
@@ -127,14 +247,17 @@ pre { background: var(--field); border: 1px solid var(--line); border-radius: 5p
     </div>
   </header>
   <nav id="tabs">
-    <button class="active" data-tab="control">Steuerung</button>
-    <button data-tab="auto">Zeitpläne</button>
-    <button data-tab="live">Live-Regeln</button>
-    <button data-tab="settings">Einstellungen</button>
-    <button data-tab="system">System</button>
+    <button class="active" data-tab="control"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h7M13 4.5h1M2 11.5h1M7 11.5h7"/><circle cx="11" cy="4.5" r="2"/><circle cx="5" cy="11.5" r="2"/></svg>Steuerung</button>
+    <button data-tab="auto"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>Zeitpläne</button>
+    <button data-tab="live"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h3l2-5 3 10 2-5h3"/></svg>Live-Regeln</button>
+    <button data-tab="settings"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l1.6.3.5 1.7 1.2.7 1.7-.5 1.1 1.3-.8 1.6v1.4l.8 1.6-1.1 1.3-1.7-.5-1.2.7-.5 1.7L8 14.2l-1.6-.3-.5-1.7-1.2-.7-1.7.5-1.1-1.3.8-1.6V7.700l-.8-1.6L3 4.800l1.700.5 1.200-.7.5-1.700z"/><circle cx="8" cy="8" r="2.200"/></svg>Einstellungen</button>
+    <button data-tab="system"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="2.500" width="12.400" height="8.500" rx="1.500"/><path d="M5.500 14h5M8 11v3"/></svg>System</button>
   </nav>
+  </div>
+  <main>
 
   <section id="tab-control" class="panel active">
+    <div class="page"><h2>Steuerung</h2><p>Was das Schild gerade zeigt und wie hell es ist</p></div>
     <div class="col">
       <div class="card">
         <h2>Schnellsteuerung</h2>
@@ -212,6 +335,7 @@ pre { background: var(--field); border: 1px solid var(--line); border-radius: 5p
   </section>
 
   <section id="tab-auto" class="panel">
+    <div class="page"><h2>Zeitpläne</h2><p>Presets nach Uhrzeit oder der Reihe nach</p></div>
     <div class="col">
       <div class="card">
         <div class="row" style="justify-content:space-between"><h2 style="margin:0">Zeitpläne</h2><button class="sm primary" id="schedNew">Neu</button></div>
@@ -239,6 +363,7 @@ pre { background: var(--field); border: 1px solid var(--line); border-radius: 5p
   </section>
 
   <section id="tab-live" class="panel">
+    <div class="page"><h2>Live-Regeln</h2><p>Welches Programm welchen Text anzeigt</p></div>
     <div class="col">
       <div class="card">
         <h2>Kombination und Fallback</h2>
@@ -266,12 +391,22 @@ pre { background: var(--field); border: 1px solid var(--line); border-radius: 5p
         <div style="overflow-x:auto">
           <table><thead><tr><th>Name</th><th>Muster</th><th>Anzeigetext</th><th>Farbe</th><th></th></tr></thead><tbody id="rulesBody"></tbody></table>
         </div>
-        <p class="muted" style="margin-top:8px">Ein Rechner im Netz kann seinen Status an <code>/api/pc_status</code> senden.</p>
+        <p class="muted" style="margin-top:8px">Hierhin kann ein Rechner im Netz seinen Status senden: <code>/api/pc_status</code></p>
       </div>
     </div>
   </section>
 
   <section id="tab-settings" class="panel">
+    <div class="page"><h2>Einstellungen</h2><p>Aussehen, Display und alles, was im Hintergrund läuft</p></div>
+    <div class="card wide">
+      <h2>Aussehen</h2>
+      <div class="field"><span>Stil<small>Retro sieht aus wie ein echtes Gerät</small></span><span class="seg" id="styleSeg"><button data-v="normal">Normal</button><button data-v="retro">Retro</button><input type="hidden" data-k="ui.style"></span></div>
+      <label class="field"><span>Sprache<small>Automatisch nimmt die Sprache des Browsers. Wochentag und Wetter auf dem Schild folgen einer fest gewählten Sprache.</small></span><select data-k="ui.language" id="langSel"></select></label>
+      <label class="field"><span>Eigene Akzentfarbe<small>Sonst passt sie zum Stil und zum Theme</small></span><span class="row" style="margin:0"><input type="color" data-k="ui.accent"><input type="checkbox" data-k="ui.own_accent"></span></label>
+      <div class="themes" id="themeTiles"></div>
+      <input type="hidden" data-k="ui.theme">
+      <p class="muted" id="retroNote" style="margin-top:10px" hidden>Im Retro-Stil zählt nur, ob das Theme hell oder dunkel ist.</p>
+    </div>
     <div class="col">
       <div class="card">
         <h2>Display</h2>
@@ -343,10 +478,8 @@ pre { background: var(--field); border: 1px solid var(--line); border-radius: 5p
         <label class="field"><span>Abruf alle, Minuten</span><input type="number" data-k="weather.interval" min="10" max="180"></label>
       </div>
       <div class="card">
-        <h2>Oberfläche und Netzwerk</h2>
+        <h2>Name und Netzwerk</h2>
         <label class="field"><span>Titel</span><input type="text" data-k="ui.title" style="width:150px"></label>
-        <label class="field"><span>Design</span><select data-k="ui.theme"><option value="auto">System</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>
-        <label class="field"><span>Akzentfarbe</span><input type="color" data-k="ui.accent"></label>
         <label class="field"><span>Port<small>Gilt nach einem Neustart</small></span><input type="number" data-k="smart_features.api_port" min="1024" max="65535"></label>
       </div>
     </div>
@@ -357,13 +490,14 @@ pre { background: var(--field); border: 1px solid var(--line); border-radius: 5p
   </section>
 
   <section id="tab-system" class="panel">
+    <div class="page"><h2>System</h2><p>Zustand, Sicherung und Zugriff</p></div>
     <div class="col">
       <div class="card">
         <h2>Zugriffsschutz</h2>
         <p class="muted" id="tokenState"></p>
         <div class="row"><button class="primary" id="tokenNew">Token erzeugen</button><button class="danger" id="tokenClear">Schutz aus</button></div>
         <div id="tokenShow" hidden style="margin-top:8px"><p class="muted">Token, nur jetzt sichtbar:</p><pre id="tokenVal"></pre></div>
-        <p class="muted" style="margin-top:8px">Mit Token brauchen Aufrufe den Header <code>X-Token</code> oder <code>?token=</code>.</p>
+        <p class="muted" style="margin-top:8px">Mit Token brauchen Aufrufe einen dieser Zusätze: <code>X-Token</code> <code>?token=</code></p>
       </div>
       <div class="card">
         <h2>Server</h2>
@@ -388,6 +522,7 @@ pre { background: var(--field); border: 1px solid var(--line); border-radius: 5p
       </div>
     </div>
   </section>
+  </main>
 </div>
 
 <div class="modal" id="authModal"><div class="card">
@@ -424,10 +559,417 @@ pre { background: var(--field); border: 1px solid var(--line); border-radius: 5p
 </div></div>
 
 <div id="toasts"></div>
+<script type="text/plain" id="sprachen">
+Deutsch|English|Français|Español|Polski|Türkçe
+Dunkel|Dark|Sombre|Oscuro|Ciemny|Koyu
+Hell|Light|Clair|Claro|Jasny|Açık
+Keks|Cookie|Cookie|Galleta|Ciastko|Kurabiye
+Minze|Mint|Menthe|Menta|Mięta|Nane
+Himbeere|Raspberry|Framboise|Frambuesa|Malina|Ahududu
+Aussehen|Appearance|Apparence|Apariencia|Wygląd|Görünüm
+Stil|Style|Style|Estilo|Styl|Stil
+Theme|Theme|Thème|Tema|Motyw|Tema
+Sprache|Language|Langue|Idioma|Język|Dil
+Automatisch|Automatic|Automatique|Automático|Automatycznie|Otomatik
+Automatisch nimmt die Sprache von Windows|Automatic uses your Windows language|Automatique suit la langue de Windows|Automático usa el idioma de Windows|Automatycznie używa języka systemu Windows|Otomatik, Windows dilini kullanır
+Einstellungen|Settings|Paramètres|Ajustes|Ustawienia|Ayarlar
+Minimieren|Minimize|Réduire|Minimizar|Minimalizuj|Simge durumuna küçült
+Schließen|Close|Fermer|Cerrar|Zamknij|Kapat
+Beenden|Quit|Quitter|Salir|Zakończ|Çıkış
+An|On|Activé|Sí|Wł.|Açık
+Aus|Off|Désactivé|No|Wył.|Kapalı
+Ändern|Change|Modifier|Cambiar|Zmień|Değiştir
+Gerät|Device|Appareil|Aparato|Urządzenie|Cihaz
+Silber|Silver|Argent|Plata|Srebro|Gümüş
+Creme|Cream|Crème|Crema|Kremowy|Krem
+Nussbaum|Walnut|Noyer|Nogal|Orzech|Ceviz
+Nachtblau|Night blue|Bleu nuit|Azul noche|Granat|Gece mavisi
+Funkgrün|Radio green|Vert radio|Verde radio|Radiowa zieleń|Telsiz yeşili
+Retro sieht aus wie ein echtes Gerät|Retro looks like a real device|Rétro ressemble à un vrai appareil|Retro parece un aparato de verdad|Retro wygląda jak prawdziwe urządzenie|Retro gerçek bir cihaz gibi görünür
+Steuerung|Control|Commande|Control|Sterowanie|Kontrol
+Zeitpläne|Schedules|Horaires|Horarios|Harmonogramy|Zaman planları
+Live-Regeln|Live rules|Règles live|Reglas en vivo|Reguły na żywo|Canlı kurallar
+System|System|Système|Sistema|System|Sistem
+Display getrennt|Display disconnected|Écran déconnecté|Pantalla desconectada|Wyświetlacz rozłączony|Ekran bağlı değil
+Nachtmodus|Night mode|Mode nuit|Modo noche|Tryb nocny|Gece modu
+Was das Schild gerade zeigt und wie hell es ist|What the sign shows right now and how bright it is|Ce que le panneau affiche et sa luminosité|Lo que muestra el letrero y su brillo|Co pokazuje tablica i jak jasno świeci|Tabelanın şu an ne gösterdiği ve ne kadar parlak olduğu
+Schnellsteuerung|Quick controls|Commandes rapides|Control rápido|Szybkie sterowanie|Hızlı kontrol
+Live-Erkennung|Live detection|Détection live|Detección en vivo|Wykrywanie na żywo|Canlı algılama
+Live-Erkennung: an|Live detection: on|Détection live : activée|Detección en vivo: sí|Wykrywanie na żywo: wł.|Canlı algılama: açık
+Live-Erkennung: aus|Live detection: off|Détection live : désactivée|Detección en vivo: no|Wykrywanie na żywo: wył.|Canlı algılama: kapalı
+Alarm|Alarm|Alarme|Alarma|Alarm|Alarm
+Helligkeit|Brightness|Luminosité|Brillo|Jasność|Parlaklık
+Alles an|All on|Tout allumer|Encender todo|Włącz wszystko|Hepsini aç
+Alles aus|All off|Tout éteindre|Apagar todo|Wyłącz wszystko|Hepsini kapat
+Timer|Timer|Minuteur|Temporizador|Minutnik|Zamanlayıcı
+Text vor der Zeit|Text before the time|Texte avant le temps|Texto antes del tiempo|Tekst przed czasem|Süreden önceki metin
+Min|min|min|min|min|dk
+{} Min|{} min|{} min|{} min|{} min|{} dk
+Starten|Start|Démarrer|Iniciar|Uruchom|Başlat
+Stopp|Stop|Arrêter|Parar|Stop|Durdur
+Stoppen|Stop|Arrêter|Parar|Zatrzymaj|Durdur
+Restzeit|Time left|Temps restant|Tiempo restante|Pozostały czas|Kalan süre
+Protokoll|Log|Journal|Registro|Dziennik|Günlük
+Anzeige|Sign|Affichage|Letrero|Tablica|Gösterge
+Vorschau|Preview|Aperçu|Vista previa|Podgląd|Önizleme
+Text und Animation|Text and animation|Texte et animation|Texto y animación|Tekst i animacja|Metin ve animasyon
+Text, z. B. BITTE ANKLOPFEN oder {time}|Text, e.g. PLEASE KNOCK or {time}|Texte, p. ex. FRAPPEZ SVP ou {time}|Texto, p. ej. LLAMA ANTES o {time}|Tekst, np. PROSZĘ PUKAĆ lub {time}|Metin, örn. KAPIYI ÇAL veya {time}
+Anzeigen|Show|Afficher|Mostrar|Pokaż|Göster
+Live-Vorschau, noch nicht gesendet|Live preview, not sent yet|Aperçu en direct, pas encore envoyé|Vista previa, aún sin enviar|Podgląd na żywo, jeszcze niewysłany|Canlı önizleme, henüz gönderilmedi
+Vorschau des Entwurfs|Preview of the draft|Aperçu du brouillon|Vista previa del borrador|Podgląd szkicu|Taslak önizlemesi
+Farbe|Colour|Couleur|Color|Kolor|Renk
+Eigene Farbe|Custom colour|Couleur perso|Color propio|Własny kolor|Özel renk
+Presets|Presets|Préréglages|Plantillas|Szablony|Hazır ayarlar
+Neu|New|Nouveau|Nuevo|Nowy|Yeni
+Aktuelle Anzeige speichern|Save current sign|Enregistrer l'affichage actuel|Guardar lo que se muestra|Zapisz to, co widać|Şu ankini kaydet
+Suchen|Search|Rechercher|Buscar|Szukaj|Ara
+Presets nach Uhrzeit oder der Reihe nach|Presets by time of day or one after another|Préréglages selon l'heure ou à la suite|Plantillas por hora o una tras otra|Szablony według godziny lub po kolei|Saate göre veya sırayla hazır ayarlar
+Im Zeitfenster wird das Preset gesetzt. Danach läuft wieder die Live-Erkennung.|The preset is shown during its time window. After that, live detection takes over again.|Le préréglage s'affiche pendant sa plage horaire. Ensuite, la détection live reprend.|La plantilla se muestra durante su horario. Después vuelve la detección en vivo.|Szablon działa w swoim przedziale czasu. Potem wraca wykrywanie na żywo.|Hazır ayar kendi saat aralığında gösterilir. Sonra canlı algılama devam eder.
+Playlist|Playlist|Playlist|Lista|Playlista|Oynatma listesi
+Wechselt der Reihe nach durch die gewählten Presets. Eine manuelle Auswahl oder der Timer beendet sie.|Cycles through the chosen presets. A manual choice or the timer ends it.|Fait défiler les préréglages choisis. Un choix manuel ou le minuteur l'arrête.|Va pasando por las plantillas elegidas. Una elección manual o el temporizador la detiene.|Przełącza kolejno wybrane szablony. Ręczny wybór lub minutnik ją kończy.|Seçilen hazır ayarları sırayla gösterir. Elle seçim veya zamanlayıcı onu bitirir.
+Wechsel alle|Change every|Changer toutes les|Cambiar cada|Zmiana co|Değişim aralığı
+Sekunden|seconds|secondes|segundos|sekund|saniye
+Welches Programm welchen Text anzeigt|Which program shows which text|Quel programme affiche quel texte|Qué programa muestra qué texto|Który program pokazuje jaki tekst|Hangi program hangi metni gösterir
+Kombination und Fallback|Combining and fallback|Combinaison et texte de secours|Combinación y texto de reserva|Łączenie i tekst zapasowy|Birleştirme ve yedek metin
+Mehrere Programme verbinden|Combine several programs|Combiner plusieurs programmes|Unir varios programas|Łącz kilka programów|Birden çok programı birleştir
+Verbinder|Separator|Séparateur|Separador|Łącznik|Ayırıcı
+Text, wenn nichts läuft|Text when nothing is running|Texte quand rien ne tourne|Texto si no hay nada abierto|Tekst, gdy nic nie działa|Hiçbir şey çalışmazken metin
+Prozess als Regel|Process as a rule|Processus comme règle|Proceso como regla|Proces jako reguła|Kural olarak işlem
+Liste laden|Load list|Charger la liste|Cargar lista|Wczytaj listę|Listeyi yükle
+Anzeigetext|Text on the sign|Texte affiché|Texto mostrado|Tekst na tablicy|Gösterilen metin
+Regel speichern|Save rule|Enregistrer la règle|Guardar regla|Zapisz regułę|Kuralı kaydet
+Regeln|Rules|Règles|Reglas|Reguły|Kurallar
+Name|Name|Nom|Nombre|Nazwa|Ad
+Muster|Pattern|Motif|Patrón|Wzorzec|Desen
+Hierhin kann ein Rechner im Netz seinen Status senden:|A computer on the network can send its status here:|Un ordinateur du réseau peut envoyer son état ici :|Un equipo de la red puede enviar aquí su estado:|Tu komputer w sieci może wysyłać swój stan:|Ağdaki bir bilgisayar durumunu buraya gönderebilir:
+Aussehen, Display und alles, was im Hintergrund läuft|Appearance, display and everything running in the background|Apparence, écran et tout ce qui tourne en arrière-plan|Apariencia, pantalla y todo lo que va en segundo plano|Wygląd, wyświetlacz i wszystko, co działa w tle|Görünüm, ekran ve arka planda çalışan her şey
+Normal|Normal|Normal|Normal|Normalny|Normal
+Retro|Retro|Rétro|Retro|Retro|Retro
+Automatisch nimmt die Sprache des Browsers. Wochentag und Wetter auf dem Schild folgen einer fest gewählten Sprache.|Automatic uses the browser language. Weekday and weather on the sign follow a language you pick here.|Automatique suit la langue du navigateur. Le jour et la météo du panneau suivent une langue choisie ici.|Automático usa el idioma del navegador. El día y el tiempo del letrero siguen el idioma que elijas aquí.|Automatycznie używa języka przeglądarki. Dzień i pogoda na tablicy używają języka wybranego tutaj.|Otomatik, tarayıcının dilini kullanır. Tabeladaki gün ve hava durumu burada seçilen dili izler.
+Eigene Akzentfarbe|Custom accent colour|Couleur d'accent perso|Color de acento propio|Własny kolor akcentu|Özel vurgu rengi
+Sonst passt sie zum Stil und zum Theme|Otherwise it matches the style and theme|Sinon elle suit le style et le thème|Si no, combina con el estilo y el tema|W przeciwnym razie pasuje do stylu i motywu|Yoksa stile ve temaya uyar
+Im Retro-Stil zählt nur, ob das Theme hell oder dunkel ist.|In retro style, only light or dark matters.|En style rétro, seul compte le thème clair ou sombre.|En el estilo retro solo importa si el tema es claro u oscuro.|W stylu retro liczy się tylko, czy motyw jest jasny, czy ciemny.|Retro stilde yalnızca temanın açık veya koyu olması önemlidir.
+Display|Display|Écran|Pantalla|Wyświetlacz|Ekran
+Verbinden|Connect|Connecter|Conectar|Połącz|Bağlan
+Trennen|Disconnect|Déconnecter|Desconectar|Rozłącz|Bağlantıyı kes
+Beim Start verbinden|Connect at startup|Connecter au démarrage|Conectar al iniciar|Łącz przy starcie|Başlangıçta bağlan
+Breite in Pixel|Width in pixels|Largeur en pixels|Ancho en píxeles|Szerokość w pikselach|Piksel genişliği
+Höhe in Pixel|Height in pixels|Hauteur en pixels|Alto en píxeles|Wysokość w pikselach|Piksel yüksekliği
+Umlaute ersetzen|Replace umlauts|Remplacer les trémas allemands|Sustituir diéresis alemanas|Zastąp umlauty|Almanca harfleri değiştir
+ä wird ae|ä becomes ae|ä devient ae|ä pasa a ae|ä zmienia się w ae|ä, ae olur
+Schrift und Lauftext|Font and scrolling text|Police et texte défilant|Fuente y texto deslizante|Czcionka i przewijanie|Yazı tipi ve kayan yazı
+Schrift|Font|Police|Fuente|Czcionka|Yazı tipi
+Schriftgröße|Font size|Taille de police|Tamaño de fuente|Rozmiar czcionki|Yazı boyutu
+Tempo|Speed|Vitesse|Velocidad|Tempo|Hız
+Laufrichtung|Direction|Sens de défilement|Dirección|Kierunek|Kayma yönü
+Nach links|To the left|Vers la gauche|Hacia la izquierda|W lewo|Sola
+Nach rechts|To the right|Vers la droite|Hacia la derecha|W prawo|Sağa
+Alles in Großbuchstaben|All capital letters|Tout en majuscules|Todo en mayúsculas|Wszystko wielkimi literami|Tümü büyük harf
+Verhalten|Behaviour|Comportement|Comportamiento|Zachowanie|Davranış
+Nach dem Start|After startup|Après le démarrage|Tras el inicio|Po uruchomieniu|Başlangıçtan sonra
+Was der Server beim Hochfahren zeigt|What the server shows when it boots|Ce que le serveur affiche au démarrage|Lo que muestra el servidor al arrancar|Co serwer pokazuje przy starcie|Sunucu açılırken ne gösterir
+Letzte Anzeige|Last sign|Dernier affichage|Lo último mostrado|Ostatni tekst|Son gösterilen
+Rechner-Status gilt für|Computer status is valid for|L'état de l'ordinateur vaut|El estado del equipo vale|Stan komputera ważny przez|Bilgisayar durumu geçerliliği
+Sekunden ohne neues Signal|Seconds without a new signal|Secondes sans nouveau signal|Segundos sin señal nueva|Sekundy bez nowego sygnału|Yeni sinyal olmadan geçen saniye
+Timer und Alarm|Timer and alarm|Minuteur et alarme|Temporizador y alarma|Minutnik i alarm|Zamanlayıcı ve alarm
+Timer-Text|Timer text|Texte du minuteur|Texto del temporizador|Tekst minutnika|Zamanlayıcı metni
+Standarddauer in Minuten|Default length in minutes|Durée par défaut en minutes|Duración normal en minutos|Domyślny czas w minutach|Varsayılan süre (dakika)
+Timer-Farbe|Timer colour|Couleur du minuteur|Color del temporizador|Kolor minutnika|Zamanlayıcı rengi
+Text bei Ablauf|Text when it ends|Texte à la fin|Texto al terminar|Tekst po zakończeniu|Bitince metin
+Farbe bei Ablauf|Colour when it ends|Couleur à la fin|Color al terminar|Kolor po zakończeniu|Bitince renk
+Danach|Afterwards|Ensuite|Después|Potem|Sonrasında
+Anzeige behalten|Keep the sign|Garder l'affichage|Mantener el texto|Zostaw tekst|Göstergeyi koru
+Alarm-Text|Alarm text|Texte d'alarme|Texto de alarma|Tekst alarmu|Alarm metni
+Anzahl Blinker|Number of flashes|Nombre de clignotements|Número de destellos|Liczba mignięć|Yanıp sönme sayısı
+Abstand in Sekunden|Interval in seconds|Intervalle en secondes|Intervalo en segundos|Odstęp w sekundach|Aralık (saniye)
+Alarm-Farben|Alarm colours|Couleurs d'alarme|Colores de alarma|Kolory alarmu|Alarm renkleri
+Aktiv|Active|Actif|Activo|Aktywne|Etkin
+Beginn, Uhr|Start hour|Heure de début|Hora de inicio|Początek, godzina|Başlangıç saati
+Ende, Uhr|End hour|Heure de fin|Hora de fin|Koniec, godzina|Bitiş saati
+Helligkeit in Prozent|Brightness in percent|Luminosité en pour cent|Brillo en porcentaje|Jasność w procentach|Parlaklık (yüzde)
+Wandlicht nachts aus|Wall light off at night|Lumière murale éteinte la nuit|Luz de pared apagada de noche|Światło ścienne w nocy wyłączone|Duvar ışığı gece kapalı
+Wandlicht|Wall light|Lumière murale|Luz de pared|Światło ścienne|Duvar ışığı
+Farbe des Displays übernehmen|Use the display colour|Reprendre la couleur de l'écran|Usar el color de la pantalla|Użyj koloru wyświetlacza|Ekranın rengini kullan
+Typ|Type|Type|Tipo|Typ|Tür
+Bluetooth-Streifen|Bluetooth strip|Bande Bluetooth|Tira Bluetooth|Taśma Bluetooth|Bluetooth şerit
+Govee (WLAN)|Govee (Wi-Fi)|Govee (Wi-Fi)|Govee (wifi)|Govee (Wi-Fi)|Govee (Wi-Fi)
+WLED (WLAN)|WLED (Wi-Fi)|WLED (Wi-Fi)|WLED (wifi)|WLED (Wi-Fi)|WLED (Wi-Fi)
+Bluetooth-Adresse|Bluetooth address|Adresse Bluetooth|Dirección Bluetooth|Adres Bluetooth|Bluetooth adresi
+IP-Adresse|IP address|Adresse IP|Dirección IP|Adres IP|IP adresi
+Bluetooth suchen|Search Bluetooth|Chercher en Bluetooth|Buscar Bluetooth|Szukaj Bluetooth|Bluetooth ara
+Testfarbe senden|Send test colour|Envoyer une couleur test|Enviar color de prueba|Wyślij kolor testowy|Test rengi gönder
+Minecraft-Status|Minecraft status|État Minecraft|Estado de Minecraft|Stan Minecrafta|Minecraft durumu
+Spielerzahl abfragen|Check the player count|Lire le nombre de joueurs|Consultar jugadores|Sprawdzaj liczbę graczy|Oyuncu sayısını sorgula
+Platzhalter {mc_online}|Placeholder {mc_online}|Variable {mc_online}|Marcador {mc_online}|Znacznik {mc_online}|Yer tutucu {mc_online}
+Server|Server|Serveur|Servidor|Serwer|Sunucu
+Abfrage alle, Sekunden|Check every, seconds|Interroger toutes les, secondes|Consultar cada, segundos|Sprawdzaj co, sekundy|Sorgu aralığı, saniye
+Wetter|Weather|Météo|Tiempo|Pogoda|Hava durumu
+Open-Meteo, ohne Konto|Open-Meteo, no account|Open-Meteo, sans compte|Open-Meteo, sin cuenta|Open-Meteo, bez konta|Open-Meteo, hesapsız
+Wetter abrufen|Fetch the weather|Récupérer la météo|Consultar el tiempo|Pobieraj pogodę|Hava durumunu al
+Platzhalter {temp} und {weather}|Placeholders {temp} and {weather}|Variables {temp} et {weather}|Marcadores {temp} y {weather}|Znaczniki {temp} i {weather}|Yer tutucular {temp} ve {weather}
+Breitengrad|Latitude|Latitude|Latitud|Szerokość geogr.|Enlem
+Längengrad|Longitude|Longitude|Longitud|Długość geogr.|Boylam
+Abruf alle, Minuten|Fetch every, minutes|Récupérer toutes les, minutes|Consultar cada, minutos|Pobieraj co, minuty|Alma aralığı, dakika
+Name und Netzwerk|Name and network|Nom et réseau|Nombre y red|Nazwa i sieć|Ad ve ağ
+Titel|Title|Titre|Título|Tytuł|Başlık
+Port|Port|Port|Puerto|Port|Port
+Gilt nach einem Neustart|Applies after a restart|Pris en compte après un redémarrage|Se aplica tras reiniciar|Działa po ponownym uruchomieniu|Yeniden başlatınca geçerli olur
+Keine Änderungen|No changes|Aucune modification|Sin cambios|Brak zmian|Değişiklik yok
+Ungespeicherte Änderungen|Unsaved changes|Modifications non enregistrées|Cambios sin guardar|Niezapisane zmiany|Kaydedilmemiş değişiklikler
+Verwerfen|Discard|Annuler|Descartar|Odrzuć|Vazgeç
+Speichern|Save|Enregistrer|Guardar|Zapisz|Kaydet
+Zustand, Sicherung und Zugriff|Status, backup and access|État, sauvegarde et accès|Estado, copia y acceso|Stan, kopia i dostęp|Durum, yedek ve erişim
+Zugriffsschutz|Access protection|Protection d'accès|Protección de acceso|Ochrona dostępu|Erişim koruması
+Token erzeugen|Create token|Créer un jeton|Crear token|Utwórz token|Token oluştur
+Schutz aus|Protection off|Protection désactivée|Quitar protección|Wyłącz ochronę|Korumayı kapat
+Token, nur jetzt sichtbar:|Token, only visible now:|Jeton, visible seulement maintenant :|Token, visible solo ahora:|Token, widoczny tylko teraz:|Token, yalnızca şimdi görünür:
+Mit Token brauchen Aufrufe einen dieser Zusätze:|With a token, requests need one of these:|Avec un jeton, les appels ont besoin de l'un de ces ajouts :|Con token, las llamadas necesitan uno de estos:|Z tokenem zapytania potrzebują jednego z tych dodatków:|Token varken isteklerde bunlardan biri gerekir:
+Presets exportieren|Export presets|Exporter les préréglages|Exportar plantillas|Eksportuj szablony|Hazır ayarları dışa aktar
+Importieren|Import|Importer|Importar|Importuj|İçe aktar
+Presets zurücksetzen|Reset presets|Réinitialiser les préréglages|Restablecer plantillas|Przywróć szablony|Hazır ayarları sıfırla
+Neu starten|Restart|Redémarrer|Reiniciar|Uruchom ponownie|Yeniden başlat
+Steuerung per HTTP|Control via HTTP|Commande par HTTP|Control por HTTP|Sterowanie przez HTTP|HTTP ile kontrol
+Log-Datei|Log file|Fichier journal|Archivo de registro|Plik dziennika|Günlük dosyası
+Laden|Load|Charger|Cargar|Wczytaj|Yükle
+Noch nicht geladen.|Not loaded yet.|Pas encore chargé.|Aún sin cargar.|Jeszcze nie wczytano.|Henüz yüklenmedi.
+Leer.|Empty.|Vide.|Vacío.|Pusto.|Boş.
+Zugriff geschützt|Access protected|Accès protégé|Acceso protegido|Dostęp chroniony|Erişim korumalı
+Token|Token|Jeton|Token|Token|Token
+Anmelden|Sign in|Se connecter|Entrar|Zaloguj|Giriş yap
+Preset|Preset|Préréglage|Plantilla|Szablon|Hazır ayar
+Text|Text|Texte|Texto|Tekst|Metin
+Kategorie|Category|Catégorie|Categoría|Kategoria|Kategori
+Vorschau des Presets|Preview of the preset|Aperçu du préréglage|Vista previa de la plantilla|Podgląd szablonu|Hazır ayar önizlemesi
+Abbrechen|Cancel|Annuler|Cancelar|Anuluj|İptal
+Zeitplan|Schedule|Horaire|Horario|Harmonogram|Zaman planı
+von|from|de|de|od|başlangıç
+bis|to|à|a|do|bitiş
+Tage|Days|Jours|Días|Dni|Günler
+Bestätigen|Confirm|Confirmer|Confirmar|Potwierdź|Onayla
+Orange|Orange|Orange|Naranja|Pomarańcz|Turuncu
+Rot|Red|Rouge|Rojo|Czerwony|Kırmızı
+Grün|Green|Vert|Verde|Zielony|Yeşil
+Cyan|Cyan|Cyan|Cian|Cyjan|Camgöbeği
+Blau|Blue|Bleu|Azul|Niebieski|Mavi
+Lila|Purple|Violet|Lila|Fiolet|Mor
+Pink|Pink|Rose|Rosa|Różowy|Pembe
+Weiß|White|Blanc|Blanco|Biały|Beyaz
+Mo|Mon|Lun|Lun|Pn|Pzt
+Di|Tue|Mar|Mar|Wt|Sal
+Mi|Wed|Mer|Mié|Śr|Çar
+Do|Thu|Jeu|Jue|Cz|Per
+Fr|Fri|Ven|Vie|Pt|Cum
+Sa|Sat|Sam|Sáb|So|Cmt
+So|Sun|Dim|Dom|Nd|Paz
+Uhrzeit|Time|Heure|Hora|Godzina|Saat
+Datum|Date|Date|Fecha|Data|Tarih
+Wochentag|Weekday|Jour de la semaine|Día de la semana|Dzień tygodnia|Haftanın günü
+Temperatur|Temperature|Température|Temperatura|Temperatura|Sıcaklık
+Wetterlage|Weather conditions|Conditions météo|Estado del tiempo|Stan pogody|Hava koşulu
+Auslastung des Servers|Server load|Charge du serveur|Carga del servidor|Obciążenie serwera|Sunucu yükü
+Spieler auf dem Minecraft-Server|Players on the Minecraft server|Joueurs sur le serveur Minecraft|Jugadores en el servidor de Minecraft|Gracze na serwerze Minecraft|Minecraft sunucusundaki oyuncular
+Restzeit des Timers|Time left on the timer|Temps restant du minuteur|Tiempo restante del temporizador|Pozostały czas minutnika|Zamanlayıcının kalan süresi
+Laufzeit des Servers|Server uptime|Durée de fonctionnement du serveur|Tiempo activo del servidor|Czas pracy serwera|Sunucunun çalışma süresi
+Fehlgeschlagen|Failed|Échec|Error|Nie udało się|Başarısız
+Server nicht erreichbar|Server not reachable|Serveur injoignable|No se puede acceder al servidor|Serwer niedostępny|Sunucuya ulaşılamıyor
+Anzeige: {}|Shows: {}|Affiche : {}|Muestra: {}|Pokazuje: {}|Gösterir: {}
+Leer|Empty|Vide|Vacío|Puste|Boş
+entspricht der Anzeige|same as on the sign|identique au panneau|igual que en el letrero|tak samo jak na tablicy|tabeladakiyle aynı
+geändert|changed|modifié|cambiado|zmienione|değişti
+Alle|All|Tous|Todas|Wszystkie|Tümü
+Eigene|Custom|Perso|Propias|Własne|Özel
+Nach vorne|Move forward|Avancer|Mover adelante|Przesuń do przodu|Öne taşı
+Nach hinten|Move back|Reculer|Mover atrás|Przesuń do tyłu|Arkaya taşı
+Bearbeiten|Edit|Modifier|Editar|Edytuj|Düzenle
+Löschen|Delete|Supprimer|Eliminar|Usuń|Sil
+Keine Presets.|No presets.|Aucun préréglage.|No hay plantillas.|Brak szablonów.|Hazır ayar yok.
+Preset löschen|Delete preset|Supprimer le préréglage|Eliminar plantilla|Usuń szablon|Hazır ayarı sil
+"{}" löschen?|Delete "{}"?|Supprimer « {} » ?|¿Eliminar «{}»?|Usunąć „{}”?|"{}" silinsin mi?
+Preset bearbeiten|Edit preset|Modifier le préréglage|Editar plantilla|Edytuj szablon|Hazır ayarı düzenle
+Neues Preset|New preset|Nouveau préréglage|Nueva plantilla|Nowy szablon|Yeni hazır ayar
+Name fehlt|Name is missing|Il manque le nom|Falta el nombre|Brak nazwy|Ad eksik
+Gespeichert|Saved|Enregistré|Guardado|Zapisano|Kaydedildi
+Keine Regeln.|No rules.|Aucune règle.|No hay reglas.|Brak reguł.|Kural yok.
+(läuft)|(running)|(en cours)|(en marcha)|(trwa)|(çalışıyor)
+{} bis {}|{} to {}|{} à {}|{} a {}|{} do {}|{} - {}
+täglich|daily|tous les jours|a diario|codziennie|her gün
+Keine Zeitpläne.|No schedules.|Aucun horaire.|No hay horarios.|Brak harmonogramów.|Zaman planı yok.
+Zeitplan löschen|Delete schedule|Supprimer l'horaire|Eliminar horario|Usuń harmonogram|Zaman planını sil
+Läuft, {} Presets|Running, {} presets|En cours, {} préréglages|En marcha, {} plantillas|Działa, szablony: {}|Çalışıyor, {} hazır ayar
+Gestoppt|Stopped|Arrêtée|Parada|Zatrzymana|Durduruldu
+Presets auswählen|Choose presets|Choisis des préréglages|Elige plantillas|Wybierz szablony|Hazır ayar seç
+Playlist läuft|Playlist running|Playlist lancée|Lista en marcha|Playlista działa|Liste çalışıyor
+Playlist gestoppt|Playlist stopped|Playlist arrêtée|Lista parada|Playlista zatrzymana|Liste durduruldu
+Regel gespeichert|Rule saved|Règle enregistrée|Regla guardada|Reguła zapisana|Kural kaydedildi
+Display: {}|Display: {}|Écran : {}|Pantalla: {}|Wyświetlacz: {}|Ekran: {}
+Verbinde mit Display|Connecting to display|Connexion à l'écran|Conectando con la pantalla|Łączę z wyświetlaczem|Ekrana bağlanıyor
+Demo-Modus|Demo mode|Mode démo|Modo demo|Tryb demo|Demo modu
+{} x {} Pixel|{} x {} pixels|{} x {} pixels|{} x {} píxeles|{} x {} pikseli|{} x {} piksel
+Gespeichert: {}|Saved: {}|Enregistré : {}|Guardada: {}|Zapisany: {}|Kayıtlı: {}
+keins|none|aucun|ninguna|brak|yok
+Aktiv. API-Aufrufe brauchen den Token.|Active. API requests need the token.|Active. Les appels API ont besoin du jeton.|Activa. Las llamadas a la API necesitan el token.|Aktywna. Zapytania API potrzebują tokenu.|Etkin. API istekleri token ister.
+Aus. Jeder im Netzwerk kann die Anzeige steuern.|Off. Anyone on the network can control the sign.|Désactivée. Tout le monde sur le réseau peut piloter le panneau.|Desactivada. Cualquiera en la red puede controlar el letrero.|Wyłączona. Każdy w sieci może sterować tablicą.|Kapalı. Ağdaki herkes tabelayı kontrol edebilir.
+Version {}, Laufzeit {} h {} min, Bluetooth {}|Version {}, uptime {} h {} min, Bluetooth {}|Version {}, en marche depuis {} h {} min, Bluetooth {}|Versión {}, activo {} h {} min, Bluetooth {}|Wersja {}, czas pracy {} h {} min, Bluetooth {}|Sürüm {}, çalışma süresi {} sa {} dk, Bluetooth {}
+verfügbar|available|disponible|disponible|dostępny|var
+fehlt (Demo-Modus)|missing (demo mode)|absent (mode démo)|no hay (modo demo)|brak (tryb demo)|yok (demo modu)
+beendet ihn|ends it|l'arrête|lo para|kończy go|bitirir
+Suche läuft, etwa 6 Sekunden|Searching, about 6 seconds|Recherche en cours, environ 6 secondes|Buscando, unos 6 segundos|Szukam, około 6 sekund|Aranıyor, yaklaşık 6 saniye
+Nichts gefunden|Nothing found|Rien trouvé|No se encontró nada|Nic nie znaleziono|Hiçbir şey bulunamadı
+Ein vorhandener Token wird ungültig. Geräte, die ihn nutzen, brauchen den neuen.|An existing token stops working. Devices that use it need the new one.|Le jeton existant ne marchera plus. Les appareils qui l'utilisent ont besoin du nouveau.|El token actual dejará de valer. Los aparatos que lo usan necesitan el nuevo.|Obecny token przestanie działać. Urządzenia, które go używają, potrzebują nowego.|Mevcut token geçersiz olur. Onu kullanan cihazlara yenisi gerekir.
+Importiert|Imported|Importé|Importado|Zaimportowano|İçe aktarıldı
+Datei ungültig|Invalid file|Fichier non valide|Archivo no válido|Nieprawidłowy plik|Geçersiz dosya
+Alle Presets werden durch die Standard-Presets ersetzt.|All presets are replaced by the default ones.|Tous les préréglages sont remplacés par ceux d'origine.|Todas las plantillas se sustituyen por las originales.|Wszystkie szablony zostaną zastąpione domyślnymi.|Tüm hazır ayarlar varsayılanlarla değiştirilir.
+Zurückgesetzt|Reset|Réinitialisé|Restablecido|Przywrócono|Sıfırlandı
+Server neu starten|Restart server|Redémarrer le serveur|Reiniciar servidor|Uruchom serwer ponownie|Sunucuyu yeniden başlat
+Die Anzeige ist kurz offline.|The sign is offline for a moment.|Le panneau est hors ligne un instant.|El letrero estará apagado un momento.|Tablica będzie chwilę offline.|Tabela kısa süre çevrimdışı kalır.
+Neustart|Restarting|Redémarrage|Reiniciando|Ponowne uruchamianie|Yeniden başlatılıyor
+Laufschrift|Scrolling|Défilement|Deslizante|Przewijanie|Kayan yazı
+Laufschrift Regenbogen|Scrolling rainbow|Défilement arc-en-ciel|Deslizante arcoíris|Przewijanie, tęcza|Kayan yazı, gökkuşağı
+Blinken|Blinking|Clignotement|Parpadeo|Miganie|Yanıp sönme
+Atmen|Breathing|Respiration|Respiración|Oddychanie|Nefes
+Schneeflocken|Snowflakes|Flocons de neige|Copos de nieve|Płatki śniegu|Kar taneleri
+Laufschrift mit Icon (GIF)|Scrolling with icon (GIF)|Défilement avec icône (GIF)|Deslizante con icono (GIF)|Przewijanie z ikoną (GIF)|Simgeli kayan yazı (GIF)
+Rahmen mit Puls (GIF)|Pulsing frame (GIF)|Cadre pulsé (GIF)|Marco con pulso (GIF)|Pulsująca ramka (GIF)|Nabızlı çerçeve (GIF)
+Scanner (GIF)|Scanner (GIF)|Scanner (GIF)|Escáner (GIF)|Skaner (GIF)|Tarayıcı (GIF)
+Regenbogen-Welle (GIF)|Rainbow wave (GIF)|Vague arc-en-ciel (GIF)|Ola arcoíris (GIF)|Tęczowa fala (GIF)|Gökkuşağı dalgası (GIF)
+Musik-Visualizer|Music visualizer|Visualiseur musical|Visualizador de música|Wizualizator muzyki|Müzik görselleştirici
+Uhr|Clock|Horloge|Reloj|Zegar|Saat
+Keine|None|Aucune|Ninguno|Brak|Yok
+Schloss|Lock|Cadenas|Candado|Kłódka|Kilit
+Kopfhoerer|Headphones|Casque|Auriculares|Słuchawki|Kulaklık
+Controller|Controller|Manette|Mando|Kontroler|Oyun kolu
+Kamera|Camera|Caméra|Cámara|Kamera|Kamera
+Warnung|Warning|Attention|Aviso|Ostrzeżenie|Uyarı
+Mond|Moon|Lune|Luna|Księżyc|Ay
+Herz|Heart|Cœur|Corazón|Serce|Kalp
+Krone|Crown|Couronne|Corona|Korona|Taç
+DejaVu Sans Mono Fett (Linux)|DejaVu Sans Mono Bold (Linux)|DejaVu Sans Mono gras (Linux)|DejaVu Sans Mono negrita (Linux)|DejaVu Sans Mono pogrubiona (Linux)|DejaVu Sans Mono kalın (Linux)
+DejaVu Sans Fett|DejaVu Sans Bold|DejaVu Sans gras|DejaVu Sans negrita|DejaVu Sans pogrubiona|DejaVu Sans kalın
+Liberation Mono Fett|Liberation Mono Bold|Liberation Mono gras|Liberation Mono negrita|Liberation Mono pogrubiona|Liberation Mono kalın
+Eigene TTF Datei|Custom TTF file|Fichier TTF perso|Archivo TTF propio|Własny plik TTF|Özel TTF dosyası
+Tuer & Ruhe|Door & quiet|Porte et calme|Puerta y calma|Drzwi i spokój|Kapı ve sessizlik
+Arbeit & Fokus|Work & focus|Travail et concentration|Trabajo y foco|Praca i skupienie|İş ve odak
+Freizeit|Free time|Temps libre|Tiempo libre|Czas wolny|Boş zaman
+Abwesend|Away|Absent|Ausente|Nieobecność|Dışarıda
+Nicht stoeren|Do not disturb|Ne pas déranger|No molestar|Nie przeszkadzać|Rahatsız etme
+Bitte anklopfen|Please knock|Frappez SVP|Llama antes|Proszę pukać|Kapıyı çal
+Komm rein|Come in|Entrez|Pasa|Wejdź|Gir
+Aufnahme|Recording|Enregistrement|Grabando|Nagrywanie|Kayıt
+Schlafen|Sleeping|Dodo|Durmiendo|Sen|Uyku
+Konzentriert|Focused|Concentré|Concentración|Skupienie|Odaklanma
+Im Call|On a call|En appel|En llamada|Na rozmowie|Görüşmede
+Lernen|Studying|Études|Estudiando|Nauka|Ders
+Zocken|Gaming|Jeux|Jugando|Granie|Oyun
+Musik|Music|Musique|Música|Muzyka|Müzik
+Gleich zurueck|Back soon|De retour bientôt|Vuelvo enseguida|Zaraz wracam|Birazdan dönerim
+Nicht da|Not here|Pas là|No estoy|Nie ma mnie|Burada değilim
+Essen|Eating|Repas|Comiendo|Jedzenie|Yemek
+KLAR|CLEAR|DÉGAGÉ|DESPEJADO|POGODNIE|AÇIK
+BEWOELKT|CLOUDY|NUAGEUX|NUBLADO|POCHMURNO|BULUTLU
+NEBEL|FOG|BROUILLARD|NIEBLA|MGŁA|SİS
+NIESELN|DRIZZLE|BRUINE|LLOVIZNA|MŻAWKA|ÇİSENTİ
+REGEN|RAIN|PLUIE|LLUVIA|DESZCZ|YAĞMUR
+SCHNEE|SNOW|NEIGE|NIEVE|ŚNIEG|KAR
+SCHAUER|SHOWERS|AVERSES|CHUBASCOS|PRZELOTNY DESZCZ|SAĞANAK
+SCHNEESCHAUER|SNOW SHOWERS|AVERSES DE NEIGE|CHUBASCOS DE NIEVE|PRZELOTNY ŚNIEG|KAR SAĞANAĞI
+GEWITTER|THUNDERSTORM|ORAGE|TORMENTA|BURZA|FIRTINA
+Montag|Monday|Lundi|Lunes|Poniedziałek|Pazartesi
+Dienstag|Tuesday|Mardi|Martes|Wtorek|Salı
+Mittwoch|Wednesday|Mercredi|Miércoles|Środa|Çarşamba
+Donnerstag|Thursday|Jeudi|Jueves|Czwartek|Perşembe
+Freitag|Friday|Vendredi|Viernes|Piątek|Cuma
+Samstag|Saturday|Samedi|Sábado|Sobota|Cumartesi
+Sonntag|Sunday|Dimanche|Domingo|Niedziela|Pazar
+Kein Server|No server|Pas de serveur|Sin servidor|Brak serwera|Sunucu yok
+Preset nicht gefunden|Preset not found|Préréglage introuvable|Plantilla no encontrada|Nie znaleziono szablonu|Hazır ayar bulunamadı
+Ungueltige Datei|Invalid file|Fichier non valide|Archivo no válido|Nieprawidłowy plik|Geçersiz dosya
+Zeit im Format HH:MM angeben|Enter the time as HH:MM|Saisis l'heure au format HH:MM|Escribe la hora como HH:MM|Podaj czas w formacie HH:MM|Saati HH:MM olarak gir
+Prozess fehlt|Process is missing|Il manque le processus|Falta el proceso|Brak procesu|İşlem eksik
+Regel nicht gefunden|Rule not found|Règle introuvable|Regla no encontrada|Nie znaleziono reguły|Kural bulunamadı
+Bluetooth nicht verfuegbar|Bluetooth not available|Bluetooth indisponible|Bluetooth no disponible|Bluetooth niedostępny|Bluetooth kullanılamıyor
+Keine MAC Adresse|No MAC address|Pas d'adresse MAC|Sin dirección MAC|Brak adresu MAC|MAC adresi yok
+Keine Werte|No values|Aucune valeur|Sin valores|Brak wartości|Değer yok
+Unbekannte Aktion: {}|Unknown action: {}|Action inconnue : {}|Acción desconocida: {}|Nieznana akcja: {}|Bilinmeyen işlem: {}
+Bluetooth Bibliotheken fehlen (Demo Modus)|Bluetooth libraries are missing (demo mode)|Bibliothèques Bluetooth absentes (mode démo)|Faltan las bibliotecas Bluetooth (modo demo)|Brak bibliotek Bluetooth (tryb demo)|Bluetooth kitaplıkları yok (demo modu)
+Demo Modus: Bluetooth Bibliotheken fehlen|Demo mode: Bluetooth libraries are missing|Mode démo : bibliothèques Bluetooth absentes|Modo demo: faltan las bibliotecas Bluetooth|Tryb demo: brak bibliotek Bluetooth|Demo modu: Bluetooth kitaplıkları yok
+Display Hinweis: {}|Display note: {}|Note écran : {}|Aviso de pantalla: {}|Wyświetlacz: {}|Ekran notu: {}
+Verbinde mit Display {} ...|Connecting to display {} ...|Connexion à l'écran {} ...|Conectando con la pantalla {} ...|Łączę z wyświetlaczem {} ...|{} ekranına bağlanıyor ...
+Haengende Bluetooth Verbindung geloest|Released a stuck Bluetooth connection|Connexion Bluetooth bloquée libérée|Conexión Bluetooth colgada liberada|Zwolniono zawieszone połączenie Bluetooth|Takılı kalan Bluetooth bağlantısı çözüldü
+LED Display verbunden|LED display connected|Écran LED connecté|Pantalla LED conectada|Wyświetlacz LED połączony|LED ekran bağlandı
+LED Display getrennt|LED display disconnected|Écran LED déconnecté|Pantalla LED desconectada|Wyświetlacz LED rozłączony|LED ekran bağlantısı kesildi
+Wandlicht Hinweis: {}|Wall light note: {}|Note lumière murale : {}|Aviso de luz de pared: {}|Światło ścienne: {}|Duvar ışığı notu: {}
+Start Vorschau Fehler: {}|Startup preview error: {}|Erreur d'aperçu au démarrage : {}|Error de vista previa inicial: {}|Błąd podglądu przy starcie: {}|Başlangıç önizleme hatası: {}
+Displaygröße erkannt: {} x {}|Display size detected: {} x {}|Taille d'écran détectée : {} x {}|Tamaño de pantalla detectado: {} x {}|Wykryto rozmiar wyświetlacza: {} x {}|Ekran boyutu algılandı: {} x {}
+Wetter nicht abrufbar: {}|Weather not available: {}|Météo indisponible : {}|Tiempo no disponible: {}|Pogoda niedostępna: {}|Hava durumu alınamadı: {}
+Telemetrie Fehler: {}|Telemetry error: {}|Erreur de télémétrie : {}|Error de telemetría: {}|Błąd telemetrii: {}|Telemetri hatası: {}
+Live Fehler: {}|Live error: {}|Erreur live : {}|Error en vivo: {}|Błąd trybu na żywo: {}|Canlı hata: {}
+Aktiv: {} -> {}|Active: {} -> {}|Actif : {} -> {}|Activo: {} -> {}|Aktywne: {} -> {}|Etkin: {} -> {}
+Visualizer Fehler: {}|Visualizer error: {}|Erreur du visualiseur : {}|Error del visualizador: {}|Błąd wizualizatora: {}|Görselleştirici hatası: {}
+Zeitplan Fehler: {}|Schedule error: {}|Erreur d'horaire : {}|Error de horario: {}|Błąd harmonogramu: {}|Zaman planı hatası: {}
+Zeitplan '{}': Preset '{}' fehlt|Schedule '{}': preset '{}' is missing|Horaire '{}' : préréglage '{}' introuvable|Horario '{}': falta la plantilla '{}'|Harmonogram '{}': brak szablonu '{}'|'{}' planı: '{}' hazır ayarı yok
+Zeitplan '{}' startet|Schedule '{}' starts|L'horaire '{}' démarre|Empieza el horario '{}'|Start harmonogramu '{}'|'{}' planı başlıyor
+Zeitplan beendet, Live Erkennung wieder an|Schedule over, live detection back on|Horaire terminé, détection live réactivée|Horario terminado, vuelve la detección en vivo|Koniec harmonogramu, wykrywanie na żywo znów działa|Plan bitti, canlı algılama yeniden açık
+Playlist Fehler: {}|Playlist error: {}|Erreur de playlist : {}|Error de la lista: {}|Błąd playlisty: {}|Liste hatası: {}
+Reconnect Fehler: {}|Reconnect error: {}|Erreur de reconnexion : {}|Error al reconectar: {}|Błąd ponownego łączenia: {}|Yeniden bağlanma hatası: {}
+Display nicht verbunden, verbinde neu|Display not connected, reconnecting|Écran non connecté, nouvelle connexion|Pantalla sin conexión, reconectando|Wyświetlacz rozłączony, łączę ponownie|Ekran bağlı değil, yeniden bağlanıyor
+Alarm Blinken: {}|Alarm flashing: {}|Alarme clignotante : {}|Alarma parpadeando: {}|Alarm miga: {}|Alarm yanıp sönüyor: {}
+Server startet neu|Server is restarting|Le serveur redémarre|El servidor se reinicia|Serwer uruchamia się ponownie|Sunucu yeniden başlıyor
+Aktion fehlgeschlagen: {}|Action failed: {}|Échec de l'action : {}|La acción falló: {}|Akcja nie powiodła się: {}|İşlem başarısız: {}
+Tuer Timer gestartet: {} Minuten|Door timer started: {} minutes|Minuteur lancé : {} minutes|Temporizador iniciado: {} minutos|Minutnik uruchomiony, minuty: {}|Kapı zamanlayıcısı başladı: {} dakika
+Tuer Timer gestoppt.|Door timer stopped.|Minuteur arrêté.|Temporizador parado.|Minutnik zatrzymany.|Kapı zamanlayıcısı durdu.
+Preset '{}' gespeichert.|Preset '{}' saved.|Préréglage '{}' enregistré.|Plantilla '{}' guardada.|Szablon '{}' zapisany.|'{}' hazır ayarı kaydedildi.
+Presets auf Standard zurueckgesetzt|Presets reset to default|Préréglages réinitialisés|Plantillas restablecidas|Przywrócono domyślne szablony|Hazır ayarlar varsayılana döndü
+{} Presets importiert|{} presets imported|{} préréglages importés|{} plantillas importadas|Zaimportowane szablony: {}|{} hazır ayar içe aktarıldı
+Suche 6 Sekunden nach Bluetooth Geraeten ...|Searching for Bluetooth devices for 6 seconds ...|Recherche d'appareils Bluetooth pendant 6 secondes ...|Buscando aparatos Bluetooth durante 6 segundos ...|Szukam urządzeń Bluetooth przez 6 sekund ...|6 saniye Bluetooth cihazı aranıyor ...
+{} Bluetooth Geraete gefunden.|{} Bluetooth devices found.|{} appareils Bluetooth trouvés.|{} aparatos Bluetooth encontrados.|Znalezione urządzenia Bluetooth: {}.|{} Bluetooth cihazı bulundu.
+Scan Fehler: {}|Scan error: {}|Erreur de recherche : {}|Error de búsqueda: {}|Błąd skanowania: {}|Tarama hatası: {}
+Keine MAC Adresse ausgewaehlt.|No MAC address selected.|Aucune adresse MAC choisie.|Ninguna dirección MAC elegida.|Nie wybrano adresu MAC.|MAC adresi seçilmedi.
+API Token entfernt|API token removed|Jeton API supprimé|Token de API eliminado|Token API usunięty|API tokenı kaldırıldı
+Neuer API Token erzeugt|New API token created|Nouveau jeton API créé|Nuevo token de API creado|Utworzono nowy token API|Yeni API tokenı oluşturuldu
+Einstellungen gespeichert.|Settings saved.|Paramètres enregistrés.|Ajustes guardados.|Zapisano ustawienia.|Ayarlar kaydedildi.
+Server wird beendet|Server is shutting down|Le serveur s'arrête|El servidor se apaga|Serwer się wyłącza|Sunucu kapanıyor
+Webserver v{} aktiv unter {}|Web server v{} running at {}|Serveur web v{} actif sur {}|Servidor web v{} activo en {}|Serwer WWW v{} działa pod {}|Web sunucusu v{} şurada çalışıyor: {}
+</script>
 
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LANGS = {de: 'Deutsch', en: 'English', fr: 'Français', es: 'Español', pl: 'Polski', tr: 'Türkçe'};
+const TEXTS = new Map($('sprachen').textContent.trim().split(/\r?\n/).map(l => { const c = l.split('|'); return [c[0], c]; }));
+const PATTERNS = [...TEXTS.keys()].filter(k => k.includes('{}')).map(k => [k, new RegExp('^' + k.split('{}').map(p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.*?)') + '$')]);
+const pickLang = id => LANGS[id] ? id : Object.keys(LANGS).find(l => navigator.language.toLowerCase().startsWith(l)) || 'en';
+let lang = 'de';
+try { lang = pickLang(localStorage.getItem('led_lang')); } catch (e) {}
+const tr = (text, ...args) => (TEXTS.get(text)?.[Object.keys(LANGS).indexOf(lang)] ?? text).replace(/\{\}/g, () => args.shift() ?? '');
+function trMsg(msg) {
+  if (TEXTS.has(msg)) return tr(msg);
+  for (const [key, re] of PATTERNS) { const m = key !== '{}' && msg.match(re); if (m) return tr(key, ...m.slice(1)); }
+  return msg;
+}
+const STATIC = [];
+function collectStatic() {
+  const walk = document.createTreeWalker(document.querySelector('.wrap').parentNode, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {acceptNode: n => ['SCRIPT', 'STYLE', 'CODE'].includes(n.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  for (let n; (n = walk.nextNode());) {
+    const add = (get, set) => { const text = get(), key = text.trim(); if (TEXTS.has(key)) STATIC.push({key, text, last: text, get, set}); };
+    if (n.nodeType === 3) add(() => n.data, v => n.data = v);
+    else for (const a of ['placeholder', 'alt', 'title']) if (n.hasAttribute(a)) add(() => n.getAttribute(a), v => n.setAttribute(a, v));
+  }
+}
+function setLang(id) {
+  const next = pickLang(id);
+  try { localStorage.setItem('led_lang', id); } catch (e) {}
+  if (next === lang) return;
+  lang = next;
+  showLang();
+  sig = {};
+  if (S) { const mode = $('animSelect').value, icon = $('iconSelect').value, font = $('fontSel').value; fillSelects(); $('animSelect').value = mode; $('iconSelect').value = icon; $('fontSel').value = font; setDirty(dirty); draftSig = ''; render(); }
+}
+function showLang() {
+  document.documentElement.lang = lang;
+  for (const s of STATIC) if (s.get() === s.last) s.set(s.last = s.text.replace(s.key, () => tr(s.key)));
+  renderStatic();
+  renderDocs();
+}
 const QUICK = [['Orange','#ff8a3d'],['Rot','#ff3b3b'],['Grün','#3ddc84'],['Cyan','#3dd6ff'],['Blau','#3d7bff'],['Lila','#9b5cff'],['Pink','#ff5cc8'],['Weiß','#ffffff']];
 const PLACEHOLDERS = ['{time}','{date}','{weekday}','{temp}','{weather}','{cpu}','{mc_online}','{countdown}','{uptime}'];
 const DAYS = ['Mo','Di','Mi','Do','Fr','Sa','So'];
@@ -439,7 +981,7 @@ try { token = localStorage.getItem('led_token') || ''; } catch (e) {}
 function toast(msg, err) {
   const t = document.createElement('div');
   t.className = 'toast' + (err ? ' err' : '');
-  t.textContent = msg;
+  t.textContent = tr(msg);
   $('toasts').appendChild(t);
   setTimeout(() => t.remove(), 3000);
 }
@@ -455,7 +997,7 @@ async function act(action, payload = {}, okMsg) {
   try {
     const res = await api('/api/action', {method: 'POST', body: JSON.stringify({action, ...payload})});
     const data = await res.json();
-    if (data.ok === false) toast(data.error || 'Fehlgeschlagen', true);
+    if (data.ok === false) toast(trMsg(data.error || 'Fehlgeschlagen'), true);
     else if (okMsg) toast(okMsg);
     setTimeout(refresh, 150);
     return data;
@@ -484,8 +1026,8 @@ $('authInput').onkeydown = e => { if (e.key === 'Enter') $('authOk').click(); };
 const openModal = id => $(id).classList.add('open');
 document.querySelectorAll('.modal [data-close]').forEach(b => b.onclick = () => b.closest('.modal').classList.remove('open'));
 function confirmBox(title, text, fn) {
-  $('cfTitle').textContent = title;
-  $('cfText').textContent = text;
+  $('cfTitle').textContent = tr(title);
+  $('cfText').textContent = tr(text);
   openModal('confirmModal');
   $('cfOk').onclick = () => { $('confirmModal').classList.remove('open'); fn(); };
 }
@@ -511,12 +1053,39 @@ function changed(key, value) {
 }
 const getPath = path => path.split('.').reduce((o, k) => o?.[k], S.settings);
 
+const THEMES = [["auto", "System"], ["dunkel", "Dunkel"], ["hell", "Hell"], ["keks", "Keks"], ["mocha", "Mocha"], ["latte", "Latte"], ["rose", "Rosé Pine"], ["tokyo", "Tokyo Night"], ["nord", "Nord"], ["wald", "Everforest"], ["gruvbox", "Gruvbox"], ["minze", "Minze"], ["himbeere", "Himbeere"]];
+const OLD_THEMES = {light: 'hell', dark: 'dunkel'};
+const systemDark = matchMedia('(prefers-color-scheme: dark)');
+const lookOf = id => id === 'auto' ? (systemDark.matches ? 'dunkel' : 'hell') : OLD_THEMES[id] || id;
+$('themeTiles').innerHTML = THEMES.map(([id, name]) => `<button type="button" class="theme" data-id="${id}"><span class="mini" data-look="${lookOf(id)}"><span class="bars"><i></i><i></i><i></i></span><span class="sheet"><span></span></span></span><span class="name">${name}</span></button>`).join('');
+function pick(key, value) {
+  const el = document.querySelector(`[data-k="${key}"]`);
+  el.value = value;
+  el.dispatchEvent(new Event('input'));
+}
+$('themeTiles').onclick = e => { const b = e.target.closest('.theme'); if (b) pick('ui.theme', b.dataset.id); };
+$('styleSeg').onclick = e => { if (e.target.dataset.v) pick('ui.style', e.target.dataset.v); };
+systemDark.addEventListener('change', () => {
+  $('themeTiles').querySelector('[data-id=auto] .mini').dataset.look = lookOf('auto');
+  if (S && !dirty) applyTheme(S.settings.ui);
+});
+
 function applyTheme(ui) {
-  const root = document.documentElement;
-  if (ui.theme === 'light' || ui.theme === 'dark') root.dataset.theme = ui.theme; else delete root.dataset.theme;
-  root.style.setProperty('--accent', ui.accent);
-  const c = ui.accent.slice(1), lum = (parseInt(c.slice(0, 2), 16) * 299 + parseInt(c.slice(2, 4), 16) * 587 + parseInt(c.slice(4, 6), 16) * 114) / 1000;
-  root.style.setProperty('--accent-text', lum > 160 ? '#111111' : '#ffffff');
+  const root = document.documentElement, retro = ui.style === 'retro';
+  setLang(ui.language || 'auto');
+  root.dataset.look = lookOf(ui.theme);
+  root.dataset.style = retro ? 'retro' : 'normal';
+  root.style.removeProperty('--accent');
+  root.dataset.theme = getComputedStyle(root.querySelector(`.mini[data-look="${root.dataset.look}"]`)).colorScheme;
+  if (ui.own_accent) root.style.setProperty('--accent', ui.accent);
+  const accent = getComputedStyle(root).getPropertyValue('--accent').trim();
+  const c = accent.slice(1), lum = (parseInt(c.slice(0, 2), 16) * 299 + parseInt(c.slice(2, 4), 16) * 587 + parseInt(c.slice(4, 6), 16) * 114) / 1000;
+  root.style.setProperty('--accent-text', lum > 140 ? '#1e130c' : '#ffffff');
+  root.style.setProperty('--root-accent', accent);
+  document.querySelectorAll('.theme').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === (OLD_THEMES[ui.theme] || ui.theme)));
+  document.querySelectorAll('#styleSeg button').forEach(b => { b.classList.toggle('on', b.dataset.v === root.dataset.style); b.setAttribute('aria-pressed', b.dataset.v === root.dataset.style); });
+  $('retroNote').hidden = !retro;
+  try { localStorage.setItem('led_look', JSON.stringify({look: root.dataset.look, style: root.dataset.style, theme: root.dataset.theme})); } catch (e) {}
   $('brand').textContent = ui.title || 'LED Studio';
   document.title = ui.title || 'LED Studio';
 }
@@ -529,7 +1098,7 @@ function insertAt(input, txt) {
   input.dispatchEvent(new Event('input'));
 }
 function chips(el, input) {
-  el.innerHTML = PLACEHOLDERS.map(p => `<span class="tag" data-p="${p}" title="${PH_INFO[p]}">${p}</span>`).join('');
+  el.innerHTML = PLACEHOLDERS.map(p => `<span class="tag" data-p="${p}" title="${esc(tr(PH_INFO[p]))}">${p}</span>`).join('');
   el.onclick = e => { const p = e.target.dataset.p; if (p) insertAt(input, p); };
 }
 async function rpc(action, payload) {
@@ -543,7 +1112,7 @@ async function renderInto(params, img, caption, seqKey) {
     const d = await rpc('render_preview', params);
     if (window[seqKey] !== seq || !d.ok) return;
     img.src = `data:${d.mime};base64,${d.image}`;
-    caption.textContent = d.text ? 'Anzeige: ' + d.text : 'Leer';
+    caption.textContent = d.text ? tr('Anzeige: {}', d.text) : tr('Leer');
   } catch (e) {}
 }
 function draftParams() {
@@ -557,7 +1126,7 @@ function updateDraft(force) {
   clearTimeout(draftTimer);
   draftTimer = setTimeout(() => renderInto(p, $('draftImg'), $('draftText'), '_draftSeq'), 220);
   const same = p.text.trim() === S.settings.appearance.manual_text && p.color === S.settings.appearance.color;
-  $('draftState').textContent = same ? 'entspricht der Anzeige' : 'geändert';
+  $('draftState').textContent = tr(same ? 'entspricht der Anzeige' : 'geändert');
 }
 function updateModalDraft() {
   const p = {text: $('pmText').value, mode: $('pmMode').value, icon: $('pmIcon').value, color: $('pmColor').value};
@@ -571,20 +1140,20 @@ function updateModalDraft() {
 $('manualText').addEventListener('input', () => { textDirty = true; updateDraft(); });
 
 function renderStatic() {
-  $('quickColors').innerHTML = QUICK.map(([n, h]) => `<div class="swatch" style="background:${h}" data-c="${h}" title="${n}">${n}</div>`).join('');
+  $('quickColors').innerHTML = QUICK.map(([n, h]) => `<div class="swatch" style="background:${h}" data-c="${h}" title="${tr(n)}">${tr(n)}</div>`).join('');
   $('quickColors').onclick = e => { const c = e.target.dataset.c; if (c) act('set_color', {color: c}); };
   chips($('phChips'), $('manualText'));
   chips($('pmChips'), $('pmText'));
-  $('timerChips').innerHTML = [5, 10, 15, 30, 60].map(m => `<span class="tag" data-m="${m}">${m} Min</span>`).join('');
+  $('timerChips').innerHTML = [5, 10, 15, 30, 60].map(m => `<span class="tag" data-m="${m}">${tr('{} Min', m)}</span>`).join('');
   $('timerChips').onclick = e => { if (e.target.dataset.m) $('timerMins').value = e.target.dataset.m; };
-  $('smDays').innerHTML = DAYS.map((d, i) => `<span class="tag" data-d="${i}">${d}</span>`).join('');
+  $('smDays').innerHTML = DAYS.map((d, i) => `<span class="tag" data-d="${i}">${tr(d)}</span>`).join('');
   $('smDays').onclick = e => { if (e.target.dataset.d !== undefined) e.target.classList.toggle('on'); };
 }
 
 function renderCats() {
   const all = ['Alle', ...new Set(S.settings.door_presets.map(p => p.cat || 'Eigene'))];
   if (!all.includes(cat)) cat = 'Alle';
-  $('catTabs').innerHTML = all.map(c => `<span class="tag ${c === cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</span>`).join('');
+  $('catTabs').innerHTML = all.map(c => `<span class="tag ${c === cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(tr(c))}</span>`).join('');
   $('catList').innerHTML = all.slice(1).map(c => `<option value="${esc(c)}">`).join('');
 }
 $('catTabs').onclick = e => { if (e.target.dataset.cat) { cat = e.target.dataset.cat; renderCats(); renderPresets(); } };
@@ -595,12 +1164,12 @@ function renderPresets() {
   const cur = S.settings.appearance.manual_text, manual = !S.settings.live_activity.enabled;
   $('presetGrid').innerHTML = S.settings.door_presets.map((p, i) => {
     if (cat !== 'Alle' && (p.cat || 'Eigene') !== cat) return '';
-    if (q && !(p.label + ' ' + p.text).toLowerCase().includes(q)) return '';
+    if (q && !(p.label + ' ' + tr(p.label) + ' ' + p.text).toLowerCase().includes(q)) return '';
     return `<div class="preset ${manual && p.text === cur ? 'cur' : ''}" data-i="${i}" title="${esc(p.text)}">
-      <div class="n"><span class="pc" style="background:${esc(p.color)}"></span><span>${esc(p.label)}</span></div>
+      <div class="n"><span class="pc" style="background:${esc(p.color)}"></span><span>${esc(tr(p.label))}</span></div>
       <div class="sub">${esc(p.text)}</div>
-      <div class="icons"><span data-mv="${i}" data-d="-1" title="Nach vorne">&#8593;</span><span data-mv="${i}" data-d="1" title="Nach hinten">&#8595;</span><span data-edit="${i}">Bearbeiten</span><span data-del="${i}">Löschen</span></div></div>`;
-  }).join('') || '<p class="muted">Keine Presets.</p>';
+      <div class="icons"><span data-mv="${i}" data-d="-1" title="${tr('Nach vorne')}">&#8593;</span><span data-mv="${i}" data-d="1" title="${tr('Nach hinten')}">&#8595;</span><span data-edit="${i}">${tr('Bearbeiten')}</span><span data-del="${i}">${tr('Löschen')}</span></div></div>`;
+  }).join('') || `<p class="muted">${tr('Keine Presets.')}</p>`;
 }
 $('presetGrid').onclick = e => {
   const t = e.target;
@@ -609,25 +1178,25 @@ $('presetGrid').onclick = e => {
   if (t.dataset.del !== undefined) {
     e.stopPropagation();
     const i = +t.dataset.del;
-    return confirmBox('Preset löschen', `"${S.settings.door_presets[i].label}" löschen?`, () => act('delete_preset', {index: i}));
+    return confirmBox('Preset löschen', tr('"{}" löschen?', tr(S.settings.door_presets[i].label)), () => act('delete_preset', {index: i}));
   }
   const card = t.closest('.preset');
   if (card) act('apply_preset', {index: +card.dataset.i});
 };
 
 function fillSelects() {
-  const modes = Object.entries(S.anim_modes).map(([l, c]) => `<option value="${esc(c)}">${esc(l)}</option>`).join('');
-  const icons = S.icons.map(i => `<option value="${esc(i)}">${esc(i)}</option>`).join('');
+  const modes = Object.entries(S.anim_modes).map(([l, c]) => `<option value="${esc(c)}">${esc(tr(l))}</option>`).join('');
+  const icons = S.icons.map(i => `<option value="${esc(i)}">${esc(tr(i))}</option>`).join('');
   $('animSelect').innerHTML = modes; $('pmMode').innerHTML = modes;
   $('iconSelect').innerHTML = icons; $('pmIcon').innerHTML = icons;
-  $('fontSel').innerHTML = S.fonts.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
+  $('fontSel').innerHTML = S.fonts.map(f => `<option value="${esc(f)}">${esc(tr(f))}</option>`).join('');
 }
 
 function openPreset(i, fromCurrent) {
   editIdx = i;
   const a = S.settings.appearance;
   const p = i >= 0 ? S.settings.door_presets[i] : {label: '', text: fromCurrent ? a.manual_text : '', cat: 'Eigene', color: a.color, mode: a.anim_mode, icon: a.icon};
-  $('pmTitle').textContent = i >= 0 ? 'Preset bearbeiten' : 'Neues Preset';
+  $('pmTitle').textContent = tr(i >= 0 ? 'Preset bearbeiten' : 'Neues Preset');
   $('pmLabel').value = p.label; $('pmText').value = p.text; $('pmCat').value = p.cat || 'Eigene';
   $('pmMode').value = p.mode; $('pmIcon').value = p.icon; $('pmColor').value = p.color;
   openModal('presetModal');
@@ -652,7 +1221,7 @@ function renderRules() {
     <td>${esc(r.name)}</td><td class="muted">${esc(r.type)}: ${esc(r.pattern)}</td>
     <td><input type="text" class="w" value="${esc(r.text)}" data-rt="${i}"></td>
     <td><input type="color" value="${esc(r.color)}" data-rc="${i}"></td>
-    <td><button class="sm danger" data-rd="${i}">Löschen</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Keine Regeln.</td></tr>';
+    <td><button class="sm danger" data-rd="${i}">${tr('Löschen')}</button></td></tr>`).join('') || `<tr><td colspan="5" class="muted">${tr('Keine Regeln.')}</td></tr>`;
 }
 $('rulesBody').onchange = e => {
   const t = e.target;
@@ -664,22 +1233,22 @@ $('rulesBody').onclick = e => { if (e.target.dataset.rd !== undefined) act('dele
 function renderSchedules() {
   const list = S.settings.schedules || [];
   $('schedList').innerHTML = list.map((s, i) => `<div class="sched ${S.active_schedule === s.id ? 'live' : ''}">
-    <div><b>${esc(s.name)}</b>${S.active_schedule === s.id ? ' <span class="muted">(läuft)</span>' : ''}<br>
-    <span class="muted">${esc(s.start)} bis ${esc(s.end)}, ${s.days.length === 7 ? 'täglich' : s.days.map(d => DAYS[d]).join(' ')}, ${esc(s.preset)}</span></div>
-    <div class="row" style="margin:0"><label class="row muted" style="margin:0;gap:4px"><input type="checkbox" data-st="${i}" ${s.enabled ? 'checked' : ''}>Aktiv</label>
-    <button class="sm" data-se="${i}">Bearbeiten</button><button class="sm danger" data-sd="${i}">Löschen</button></div></div>`).join('') || '<p class="muted">Keine Zeitpläne.</p>';
+    <div><b>${esc(s.name)}</b>${S.active_schedule === s.id ? ` <span class="muted">${tr('(läuft)')}</span>` : ''}<br>
+    <span class="muted">${tr('{} bis {}', esc(s.start), esc(s.end))}, ${s.days.length === 7 ? tr('täglich') : s.days.map(d => tr(DAYS[d])).join(' ')}, ${esc(tr(s.preset))}</span></div>
+    <div class="row" style="margin:0"><label class="row muted" style="margin:0;gap:4px"><input type="checkbox" data-st="${i}" ${s.enabled ? 'checked' : ''}>${tr('Aktiv')}</label>
+    <button class="sm" data-se="${i}">${tr('Bearbeiten')}</button><button class="sm danger" data-sd="${i}">${tr('Löschen')}</button></div></div>`).join('') || `<p class="muted">${tr('Keine Zeitpläne.')}</p>`;
 }
 $('schedList').onclick = e => {
   const t = e.target, list = S.settings.schedules;
   if (t.dataset.se !== undefined) openSched(list[+t.dataset.se]);
-  if (t.dataset.sd !== undefined) { const s = list[+t.dataset.sd]; confirmBox('Zeitplan löschen', `"${s.name}" löschen?`, () => act('delete_schedule', {id: s.id})); }
+  if (t.dataset.sd !== undefined) { const s = list[+t.dataset.sd]; confirmBox('Zeitplan löschen', tr('"{}" löschen?', s.name), () => act('delete_schedule', {id: s.id})); }
 };
 $('schedList').onchange = e => {
   if (e.target.dataset.st !== undefined) act('save_schedule', {...S.settings.schedules[+e.target.dataset.st], enabled: e.target.checked});
 };
 function openSched(s) {
   editSched = s || null;
-  $('smPreset').innerHTML = S.settings.door_presets.map(p => `<option>${esc(p.label)}</option>`).join('');
+  $('smPreset').innerHTML = S.settings.door_presets.map(p => `<option value="${esc(p.label)}">${esc(tr(p.label))}</option>`).join('');
   $('smName').value = s ? s.name : '';
   $('smPreset').value = s ? s.preset : S.settings.door_presets[0]?.label;
   $('smStart').value = s ? s.start : '07:30'; $('smEnd').value = s ? s.end : '14:00';
@@ -690,15 +1259,15 @@ function openSched(s) {
 $('schedNew').onclick = () => openSched(null);
 $('smSave').onclick = async () => {
   const days = [...document.querySelectorAll('#smDays .tag.on')].map(c => +c.dataset.d);
-  const r = await act('save_schedule', {id: editSched?.id, name: $('smName').value.trim() || 'Zeitplan', preset: $('smPreset').value, start: $('smStart').value, end: $('smEnd').value, days, enabled: editSched ? editSched.enabled : true}, 'Gespeichert');
+  const r = await act('save_schedule', {id: editSched?.id, name: $('smName').value.trim() || tr('Zeitplan'), preset: $('smPreset').value, start: $('smStart').value, end: $('smEnd').value, days, enabled: editSched ? editSched.enabled : true}, 'Gespeichert');
   if (r.ok) $('schedModal').classList.remove('open');
 };
 
 function renderPlaylist() {
   const pl = S.settings.playlist;
-  $('plPick').innerHTML = S.settings.door_presets.map(p => `<label><input type="checkbox" value="${esc(p.label)}" ${pl.labels.includes(p.label) ? 'checked' : ''}><span class="pc" style="background:${esc(p.color)}"></span>${esc(p.label)}</label>`).join('');
+  $('plPick').innerHTML = S.settings.door_presets.map(p => `<label><input type="checkbox" value="${esc(p.label)}" ${pl.labels.includes(p.label) ? 'checked' : ''}><span class="pc" style="background:${esc(p.color)}"></span>${esc(tr(p.label))}</label>`).join('');
   setVal('plInterval', pl.interval);
-  $('plState').textContent = pl.enabled ? `Läuft, ${pl.labels.length} Presets` : 'Gestoppt';
+  $('plState').textContent = pl.enabled ? tr('Läuft, {} Presets', pl.labels.length) : tr('Gestoppt');
 }
 const plBody = enabled => ({enabled, interval: +$('plInterval').value, labels: [...document.querySelectorAll('#plPick input:checked')].map(i => i.value)});
 $('plStart').onclick = () => { const b = plBody(true); if (!b.labels.length) return toast('Presets auswählen', true); act('save_playlist', b, 'Playlist läuft'); };
@@ -720,13 +1289,13 @@ function fillSettings() {
 }
 function setDirty(v) {
   dirty = v;
-  $('dirtyTxt').textContent = v ? 'Ungespeicherte Änderungen' : 'Keine Änderungen';
+  $('dirtyTxt').textContent = tr(v ? 'Ungespeicherte Änderungen' : 'Keine Änderungen');
 }
 document.querySelectorAll('[data-k]').forEach(el => el.addEventListener('input', () => {
   setDirty(true);
   if (el.dataset.k.startsWith('ui.')) {
     const ui = {...S.settings.ui};
-    document.querySelectorAll('[data-k^="ui."]').forEach(x => ui[x.dataset.k.slice(3)] = x.value);
+    document.querySelectorAll('[data-k^="ui."]').forEach(x => ui[x.dataset.k.slice(3)] = x.type === 'checkbox' ? x.checked : x.value);
     applyTheme(ui);
   }
 }));
@@ -740,15 +1309,15 @@ $('revertBtn').onclick = () => { setDirty(false); fillSettings(); applyTheme(S.s
 
 function render() {
   const s = S.settings;
-  applyTheme(s.ui);
+  if (!dirty) applyTheme(s.ui);
   $('connDot').className = 'dot' + (S.connected ? ' on' : S.connecting ? ' wait' : '');
-  $('connTxt').textContent = S.connected ? 'Display: ' + S.connected_name : S.connecting ? 'Verbinde mit Display' : (S.hw ? 'Display getrennt' : 'Demo-Modus');
-  $('connBtn').textContent = S.connected ? 'Trennen' : 'Verbinden';
+  $('connTxt').textContent = S.connected ? tr('Display: {}', S.connected_name) : tr(S.connecting ? 'Verbinde mit Display' : S.hw ? 'Display getrennt' : 'Demo-Modus');
+  $('connBtn').textContent = tr(S.connected ? 'Trennen' : 'Verbinden');
   $('nightTxt').hidden = !S.night;
-  $('teleTxt').textContent = `CPU ${S.cpu}%` + (s.smart_features.mc_enabled ? `, MC ${S.mc_status}` : '') + (s.weather.enabled ? `, ${S.weather[0]} ${S.weather[1].toLowerCase()}` : '');
+  $('teleTxt').textContent = `CPU ${S.cpu}%` + (s.smart_features.mc_enabled ? `, MC ${tr(S.mc_status)}` : '') + (s.weather.enabled ? `, ${S.weather[0]} ${tr(S.weather[1]).toLocaleLowerCase(lang)}` : '');
   const mode = Object.entries(S.anim_modes).find(([, c]) => c === s.appearance.anim_mode);
-  $('metaMode').textContent = s.live_activity.enabled ? 'Live-Erkennung' : (mode ? mode[0] : '');
-  $('metaSize').textContent = `${s.display.width} x ${s.display.height} Pixel` + (S.night ? ', Nachtmodus' : '');
+  $('metaMode').textContent = tr(s.live_activity.enabled ? 'Live-Erkennung' : mode ? mode[0] : '');
+  $('metaSize').textContent = tr('{} x {} Pixel', s.display.width, s.display.height) + (S.night ? ', ' + tr('Nachtmodus') : '');
   sizeScreen();
   $('activeTitle').textContent = S.active_display_text;
   if (S.preview_version !== lastPreview) {
@@ -756,12 +1325,12 @@ function render() {
     $('preview').src = `/api/preview?v=${S.preview_version}` + (token ? `&token=${encodeURIComponent(token)}` : '');
   }
   const live = s.live_activity.enabled;
-  $('liveBtn').textContent = 'Live-Erkennung: ' + (live ? 'an' : 'aus');
+  $('liveBtn').textContent = tr(live ? 'Live-Erkennung: an' : 'Live-Erkennung: aus');
   $('liveBtn').className = 'grow' + (live ? ' primary' : '');
 
   const lb = $('logBox'), atEnd = lb.scrollTop + lb.clientHeight >= lb.scrollHeight - 20;
   if (changed('logs', S.logs)) {
-    lb.innerHTML = S.logs.map(l => `<div class="${l.tag}">${esc(l.msg)}</div>`).join('');
+    lb.innerHTML = S.logs.map(l => `<div class="${l.tag}">${esc(l.msg.replace(/^(\[.*?\] )(.*)$/s, (_, at, msg) => at + trMsg(msg)))}</div>`).join('');
     if (atEnd) lb.scrollTop = lb.scrollHeight;
   }
 
@@ -787,13 +1356,13 @@ function render() {
   setVal('animSelect', s.appearance.anim_mode); setVal('iconSelect', s.appearance.icon);
   setVal('combineChk', s.live_activity.combine_active); setVal('joinSep', s.live_activity.join_separator);
   setVal('fbText', s.live_activity.fallback_text); setVal('fbColor', s.live_activity.fallback_color);
-  $('savedDisplay').textContent = 'Gespeichert: ' + (s.display.name || s.display.mac || 'keins');
+  $('savedDisplay').textContent = tr('Gespeichert: {}', s.display.name || s.display.mac || tr('keins'));
   if (!dirty) fillSettings();
 
   const tok = s.security.token_set;
-  $('tokenState').textContent = tok ? 'Aktiv. API-Aufrufe brauchen den Token.' : 'Aus. Jeder im Netzwerk kann die Anzeige steuern.';
+  $('tokenState').textContent = tr(tok ? 'Aktiv. API-Aufrufe brauchen den Token.' : 'Aus. Jeder im Netzwerk kann die Anzeige steuern.');
   const h = Math.floor(S.uptime / 3600), m = Math.floor(S.uptime % 3600 / 60);
-  $('sysInfo').textContent = `Version ${S.version}, Laufzeit ${h} h ${m} min, Bluetooth ${S.hw ? 'verfügbar' : 'fehlt (Demo-Modus)'}`;
+  $('sysInfo').textContent = tr('Version {}, Laufzeit {} h {} min, Bluetooth {}', S.version, h, m, tr(S.hw ? 'verfügbar' : 'fehlt (Demo-Modus)'));
   updateDraft();
 }
 
@@ -816,7 +1385,7 @@ function renderDocs() {
 `GET  ${base}/preset/<name>
 GET  ${base}/text/<text>
 GET  ${base}/color/<hex>
-GET  ${base}/timer/<minuten>      /stop beendet ihn
+GET  ${base}/timer/<min>          /stop ${tr('beendet ihn')}
 GET  ${base}/alert/<text>
 GET  ${base}/brightness/<5-100>
 GET  ${base}/power/on|off
@@ -839,7 +1408,7 @@ async function refresh() {
     S = await (await api('/api/state')).json();
     render();
   } catch (e) {
-    if (e.message !== 'unauthorized') { $('connTxt').textContent = 'Server nicht erreichbar'; $('connDot').className = 'dot'; }
+    if (e.message !== 'unauthorized') { $('connTxt').textContent = tr('Server nicht erreichbar'); $('connDot').className = 'dot'; }
   }
 }
 
@@ -860,9 +1429,9 @@ $('customColor').addEventListener('input', () => updateDraft());
 
 async function scan(target) {
   const list = $(target === 'display' ? 'bleDisplay' : 'bleWall');
-  list.innerHTML = '<option>Suche läuft, etwa 6 Sekunden</option>';
+  list.innerHTML = `<option>${tr('Suche läuft, etwa 6 Sekunden')}</option>`;
   const d = await act('scan_ble');
-  list.innerHTML = (d.devices || []).map(x => `<option value="${esc(x.mac)}">${esc(x.name)} (${esc(x.mac)})</option>`).join('') || '<option>Nichts gefunden</option>';
+  list.innerHTML = (d.devices || []).map(x => `<option value="${esc(x.mac)}">${esc(x.name)} (${esc(x.mac)})</option>`).join('') || `<option>${tr('Nichts gefunden')}</option>`;
 }
 $('scanDisplay').onclick = () => scan('display');
 $('scanWall').onclick = () => scan('wall');
@@ -898,10 +1467,11 @@ $('importFile').onchange = async e => {
 };
 $('resetPresets').onclick = () => confirmBox('Presets zurücksetzen', 'Alle Presets werden durch die Standard-Presets ersetzt.', () => act('reset_presets', {}, 'Zurückgesetzt'));
 $('restartBtn').onclick = () => confirmBox('Server neu starten', 'Die Anzeige ist kurz offline.', () => act('restart', {}, 'Neustart'));
-$('logLoad').onclick = async () => { $('logFile').textContent = (await (await api('/api/log')).text()) || 'Leer.'; };
+$('logLoad').onclick = async () => { $('logFile').textContent = (await (await api('/api/log')).text()) || tr('Leer.'); };
 
-renderStatic();
-renderDocs();
+$('langSel').innerHTML = `<option value="auto">Automatisch</option>` + Object.entries(LANGS).map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
+collectStatic();
+showLang();
 try { const t = location.hash.slice(1) || localStorage.getItem('led_tab'); if (t) document.querySelector(`#tabs button[data-tab="${t}"]`)?.click(); } catch (e) {}
 refresh();
 setInterval(() => { if (!document.hidden) refresh(); }, 1500);

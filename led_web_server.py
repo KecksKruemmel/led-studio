@@ -1,6 +1,8 @@
 import asyncio
+import atexit
 import base64
 import copy
+import functools
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import inspect
 import io
@@ -47,6 +49,7 @@ SETTINGS_FILE = os.path.join(DATA_DIR, "led_settings.json")
 WEB_DIR = os.path.join(BASE_DIR, "web")
 LOG_FILE = os.path.join(DATA_DIR, "led_studio.log")
 VERSION = "2.2"
+LANGUAGES = ["de", "en", "fr", "es", "pl", "tr"]
 
 ANIM_MODES = {
     "Laufschrift": "hw_scroll",
@@ -306,7 +309,7 @@ DEFAULT_SETTINGS = {
         "api_port": 8765,
     },
     "weather": {"enabled": False, "lat": 52.52, "lon": 13.41, "interval": 30},
-    "ui": {"title": "LED Studio", "theme": "auto", "accent": "#2f6fed"},
+    "ui": {"title": "LED Studio", "theme": "auto", "style": "normal", "language": "auto", "accent": "#2f6fed", "own_accent": False},
     "security": {"api_token": ""},
     "schedules": [],
     "playlist": {"enabled": False, "interval": 20, "labels": []},
@@ -364,8 +367,11 @@ SETTING_SPECS = {
     "weather.lon": ("float", -180.0, 180.0),
     "weather.interval": ("int", 10, 180),
     "ui.title": ("text", 40),
-    "ui.theme": ("choice", ["auto", "light", "dark"]),
+    "ui.theme": ("choice", ["auto", "light", "dark", "dunkel", "hell", "keks", "mocha", "latte", "rose", "tokyo", "nord", "wald", "gruvbox", "minze", "himbeere"]),
+    "ui.style": ("choice", ["normal", "retro"]),
+    "ui.language": ("choice", ["auto", *LANGUAGES]),
     "ui.accent": ("hex",),
+    "ui.own_accent": ("bool",),
 }
 
 
@@ -391,6 +397,22 @@ HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 WEEKDAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
 MAX_TEXT = 200
+
+
+@functools.lru_cache(maxsize=1)
+def page_texts():
+    try:
+        with open(os.path.join(WEB_DIR, "index.html"), encoding="utf-8") as f:
+            table = re.search(r'id="sprachen">(.*?)</script>', f.read(), re.S)
+    except OSError:
+        table = None
+    rows = [line.split("|") for line in table[1].strip().splitlines()] if table else []
+    return {row[0]: row for row in rows if len(row) == len(LANGUAGES)}
+
+
+def sign_word(word, language):
+    row = page_texts().get(word)
+    return row[LANGUAGES.index(language)] if row and language in LANGUAGES else word
 
 
 def clean_hex(value, default="#ff8a3d"):
@@ -890,6 +912,23 @@ def release_stale_ble(mac):
         return False
 
 
+def close_client(client):
+    try:
+        client.disconnect()
+    except Exception:
+        pass
+    cleanup = getattr(client, "_cleanup_on_exit", None)
+    if cleanup:
+        atexit.unregister(cleanup)
+    loop, thread = getattr(client, "_loop", None), getattr(client, "_loop_thread", None)
+    if loop is None or thread is None:
+        return
+    loop.call_soon_threadsafe(loop.stop)
+    thread.join(5)
+    if not thread.is_alive():
+        loop.close()
+
+
 class DisplayWorker(threading.Thread):
     def __init__(self, log, on_status):
         super().__init__(daemon=True)
@@ -928,6 +967,7 @@ class DisplayWorker(threading.Thread):
                         self.log(f"Display Hinweis: {e}", "err")
                     self.last_error = str(e)
                     if self.client is not None:
+                        close_client(self.client)
                         self.client = None
                         self.on_status(False, "", "")
                 finally:
@@ -948,6 +988,7 @@ class DisplayWorker(threading.Thread):
             if not release_stale_ble(mac):
                 raise
             self.log("Haengende Bluetooth Verbindung geloest", "ok")
+            close_client(self.client)
             self.client = self._make_client(mac)
             self.client.connect()
         self.connected_mac = mac
@@ -973,10 +1014,7 @@ class DisplayWorker(threading.Thread):
 
     def disconnect(self, silent=False):
         if self.client:
-            try:
-                self.client.disconnect()
-            except Exception:
-                pass
+            close_client(self.client)
             self.client = None
             self.on_status(False, "", "")
             if not silent:
@@ -1265,11 +1303,12 @@ class LedWebServerApp:
         txt = raw_text
         txt = txt.replace("{time}", time.strftime("%H:%M", now))
         txt = txt.replace("{date}", time.strftime("%d.%m.", now))
-        txt = txt.replace("{weekday}", WEEKDAYS[now.tm_wday])
+        language = self.store.data["ui"].get("language")
+        txt = txt.replace("{weekday}", sign_word(WEEKDAYS[now.tm_wday], language))
         txt = txt.replace("{cpu}", f"{self.cpu_cache}%")
         txt = txt.replace("{mc_online}", self.mc_status_cache)
         txt = txt.replace("{temp}", self.weather_cache[0])
-        txt = txt.replace("{weather}", self.weather_cache[1])
+        txt = txt.replace("{weather}", sign_word(self.weather_cache[1], language))
         if "{uptime}" in txt:
             hours = int((time.time() - self.started_at) // 3600)
             txt = txt.replace("{uptime}", f"{hours}h")

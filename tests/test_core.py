@@ -1,6 +1,8 @@
+import asyncio
 import base64
 import json
 import os
+import re
 import sys
 import tempfile
 import threading
@@ -8,6 +10,7 @@ import time
 import unittest
 import urllib.error
 import urllib.request
+from unittest import mock
 from http.server import ThreadingHTTPServer
 
 os.environ.setdefault("LED_DATA_DIR", tempfile.mkdtemp())
@@ -183,6 +186,25 @@ class AppTests(unittest.TestCase):
         self.assertEqual(d["ui"]["accent"], "#2f6fed")
         self.assertEqual(d["behavior"]["scroll_dir"], "right")
 
+    def test_style_starts_normal(self):
+        ui = self.app.store.data["ui"]
+        self.assertEqual(ui["style"], "normal")
+        self.act(action="set_settings", values={"ui.style": "retro"})
+        self.act(action="set_settings", values={"ui.style": "bogus"})
+        self.assertEqual(self.app.store.data["ui"]["style"], "retro")
+
+    def test_themes_match_the_page(self):
+        with open(os.path.join(ls.WEB_DIR, "index.html"), encoding="utf-8") as f:
+            page = f.read()
+        for theme in ls.SETTING_SPECS["ui.theme"][1]:
+            self.act(action="set_settings", values={"ui.theme": theme})
+            self.assertEqual(self.app.store.data["ui"]["theme"], theme)
+            if theme not in ("auto", "light", "dark"):
+                self.assertIn(f'[data-look="{theme}"]', page)
+                self.assertIn(f'["{theme}", ', page)
+        self.act(action="set_settings", values={"ui.theme": "bogus"})
+        self.assertEqual(self.app.store.data["ui"]["theme"], theme)
+
     def test_mc_disabled_without_host(self):
         self.act(action="set_settings", values={"smart_features.mc_enabled": True, "smart_features.mc_server_host": ""})
         self.assertFalse(self.app.store.data["smart_features"]["mc_enabled"])
@@ -213,6 +235,33 @@ class AppTests(unittest.TestCase):
             ls.HW_AVAILABLE = orig
         self.assertEqual(len(calls), 2)
 
+    def test_failed_connect_leaves_no_loop_thread(self):
+        class FakeClient:
+            def __init__(self, mac):
+                self._loop = asyncio.new_event_loop()
+                self._loop_thread = threading.Thread(target=self._loop.run_forever, daemon=True)
+                self._loop_thread.start()
+                made.append(self)
+
+            def connect(self):
+                raise RuntimeError("not found")
+
+            def disconnect(self):
+                pass
+
+        made = []
+        worker = ls.DisplayWorker(lambda *a: None, lambda *a: None)
+        with mock.patch.multiple(ls, HW_AVAILABLE=True, Client=FakeClient):
+            worker.start()
+            for _ in range(3):
+                worker.queue_latest(worker.connect, "AA:BB:CC:DD:EE:FF")
+                deadline = time.time() + 5
+                while (worker.pending_task or worker.busy or not worker.last_error) and time.time() < deadline:
+                    time.sleep(0.01)
+                time.sleep(0.05)
+        self.assertEqual(len(made), 3)
+        self.assertFalse([c for c in made if c._loop_thread.is_alive() or not c._loop.is_closed()])
+
     def test_release_stale_rejects_bad_mac(self):
         self.assertFalse(ls.release_stale_ble("--help"))
         self.assertFalse(ls.release_stale_ble(""))
@@ -223,6 +272,28 @@ class AppTests(unittest.TestCase):
         self.assertEqual(self.app.store.data["door_presets"][1]["label"], first)
         self.act(action="move_preset", index=0, delta=-1)
         self.assertEqual(self.app.store.data["door_presets"][1]["label"], first)
+
+    def test_languages(self):
+        texts = ls.page_texts()
+        self.assertGreater(len(texts), 250)
+        with open(os.path.join(ls.WEB_DIR, "index.html"), encoding="utf-8") as f:
+            page = f.read()
+        table = re.search(r'id="sprachen">(.*?)</script>', page, re.S)[1].strip().splitlines()
+        self.assertEqual(len(table), len(texts), "Zeile doppelt oder nicht sechs Sprachen")
+        for row in texts.values():
+            self.assertTrue(all(cell.strip() for cell in row), row[0])
+            self.assertEqual({cell.count("{}") for cell in row}, {row[0].count("{}")}, row[0])
+        for word in [w for _, w in ls.WEATHER_WORDS] + ls.WEEKDAYS + list(ls.ANIM_MODES) + list(ls.PIXEL_ICONS) + list(ls.FONTS_MAP):
+            self.assertIn(word, texts)
+        for word in re.findall(r"\btr(?:Msg)?\('([^'{}]+)'", page):
+            self.assertIn(word, texts)
+        self.app.weather_cache = ("4C", "REGEN")
+        self.act(action="set_settings", values={"ui.language": "fr"})
+        self.assertEqual(self.app.resolve_placeholders("{weather}"), "PLUIE")
+        self.act(action="set_settings", values={"ui.language": "xx"})
+        self.assertEqual(self.app.store.data["ui"]["language"], "fr")
+        self.act(action="set_settings", values={"ui.language": "auto"})
+        self.assertEqual(self.app.resolve_placeholders("{weather}"), "REGEN")
 
     def test_weather_word_and_placeholder(self):
         self.assertEqual(ls.weather_word(0), "KLAR")
