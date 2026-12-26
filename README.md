@@ -3,6 +3,7 @@
   <img src="docs/brand/banner.webp" width="100%" alt="LED Studio">
 </picture>
 
+# LED Studio
 
 Webserver für ein Bluetooth-LED-Display als Türschild. Läuft auf einem kleinen Linux-Rechner mit Bluetooth, zum Beispiel einem Raspberry Pi, und wird über den Browser, per HTTP oder aus Home Assistant gesteuert.
 

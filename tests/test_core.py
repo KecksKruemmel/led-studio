@@ -186,12 +186,11 @@ class AppTests(unittest.TestCase):
         self.assertEqual(d["ui"]["accent"], "#2f6fed")
         self.assertEqual(d["behavior"]["scroll_dir"], "right")
 
-    def test_style_starts_normal(self):
-        ui = self.app.store.data["ui"]
-        self.assertEqual(ui["style"], "normal")
-        self.act(action="set_settings", values={"ui.style": "retro"})
-        self.act(action="set_settings", values={"ui.style": "bogus"})
-        self.assertEqual(self.app.store.data["ui"]["style"], "retro")
+    def test_old_style_setting_is_ignored(self):
+        r = self.act(action="set_settings", values={"ui.style": "retro", "ui.theme": "nord"})
+        self.assertTrue(r["ok"])
+        self.assertEqual(self.app.store.data["ui"]["theme"], "nord")
+        self.assertNotIn("style", self.app.store.data["ui"])
 
     def test_themes_match_the_page(self):
         with open(os.path.join(ls.WEB_DIR, "index.html"), encoding="utf-8") as f:

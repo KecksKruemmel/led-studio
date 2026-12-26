@@ -48,7 +48,7 @@ DATA_DIR = os.environ.get("LED_DATA_DIR", BASE_DIR)
 SETTINGS_FILE = os.path.join(DATA_DIR, "led_settings.json")
 WEB_DIR = os.path.join(BASE_DIR, "web")
 LOG_FILE = os.path.join(DATA_DIR, "led_studio.log")
-VERSION = "2.2"
+VERSION = "2.3"
 LANGUAGES = ["de", "en", "fr", "es", "pl", "tr"]
 
 ANIM_MODES = {
@@ -309,7 +309,7 @@ DEFAULT_SETTINGS = {
         "api_port": 8765,
     },
     "weather": {"enabled": False, "lat": 52.52, "lon": 13.41, "interval": 30},
-    "ui": {"title": "LED Studio", "theme": "auto", "style": "normal", "language": "auto", "accent": "#2f6fed", "own_accent": False},
+    "ui": {"title": "LED Studio", "theme": "auto", "language": "auto", "accent": "#2f6fed", "own_accent": False},
     "security": {"api_token": ""},
     "schedules": [],
     "playlist": {"enabled": False, "interval": 20, "labels": []},
@@ -368,7 +368,6 @@ SETTING_SPECS = {
     "weather.interval": ("int", 10, 180),
     "ui.title": ("text", 40),
     "ui.theme": ("choice", ["auto", "light", "dark", "dunkel", "hell", "keks", "mocha", "latte", "rose", "tokyo", "nord", "wald", "gruvbox", "minze", "himbeere"]),
-    "ui.style": ("choice", ["normal", "retro"]),
     "ui.language": ("choice", ["auto", *LANGUAGES]),
     "ui.accent": ("hex",),
     "ui.own_accent": ("bool",),

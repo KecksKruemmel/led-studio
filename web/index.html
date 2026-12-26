@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" data-style="normal" data-look="dunkel">
+<html lang="de" data-look="dunkel">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -19,7 +19,7 @@
 [data-look="minze"]{--plate:#111816;--key:#1b2521;--text:#e6f2ec;--muted:#8aa399;--accent:#7fd1b0;--well:#0c1210;color-scheme:dark}
 [data-look="himbeere"]{--plate:#191114;--key:#271b20;--text:#f5e6ea;--muted:#a88c94;--accent:#ee7a98;--well:#130c0f;color-scheme:dark}
 :root { --accent-text: #ffffff; --ok: light-dark(#1f8a4c, #4cc27f); --err: light-dark(#c0392b, #ef6b5c); }
-:root[data-style="normal"] {
+:root {
   --bg: var(--plate); --surface: var(--key); --line: color-mix(in srgb, var(--text) 10%, transparent);
   --field: color-mix(in srgb, var(--well) 70%, var(--plate)); --hover: color-mix(in srgb, var(--text) 6%, var(--key)); --chosen: color-mix(in srgb, var(--text) 9%, transparent);
 }
@@ -133,7 +133,7 @@ pre { background: var(--field); border: 1px solid var(--line); border-radius: 5p
 @media (max-width: 600px) { nav { flex-wrap: wrap; } .card:has(> table) { overflow-x: auto; } }
 @media (prefers-reduced-motion: reduce) { .dot.wait { animation: none; } }
 nav svg { display: none; }
-[data-style="normal"] {
+:root {
   --face: linear-gradient(light-dark(#fff, color-mix(in srgb, var(--key), #fff 13%)), light-dark(color-mix(in srgb, var(--plate), #000 6%), color-mix(in srgb, var(--key), #000 16%)));
   --face-hover: linear-gradient(light-dark(#fff, color-mix(in srgb, var(--key), #fff 20%)), light-dark(color-mix(in srgb, var(--plate), #000 2%), color-mix(in srgb, var(--key), #fff 2%)));
   --sheet: linear-gradient(170deg, light-dark(#fff, color-mix(in srgb, var(--key), #fff 7%)), light-dark(color-mix(in srgb, var(--plate), #000 3%), color-mix(in srgb, var(--key), #000 16%)));
@@ -141,91 +141,36 @@ nav svg { display: none; }
   --field: light-dark(color-mix(in srgb, var(--plate), #000 5%), color-mix(in srgb, var(--plate), #000 45%)); --sunk: inset 0 1px 3px var(--drop), 0 1px 0 var(--lift);
   --glow: 0 0 9px -1px color-mix(in srgb, var(--accent) 60%, transparent);
 }
-[data-style="normal"] body { font-family: "Segoe UI Variable Text", system-ui, "Segoe UI", sans-serif; }
-[data-style="normal"] nav { gap: 6px; padding: 4px 2px 12px; }
-[data-style="normal"] nav button { display: flex; align-items: center; gap: 8px; border: 1px solid transparent; border-radius: 8px; transition: background-color .12s, color .12s; }
-[data-style="normal"] nav svg { display: block; flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-[data-style="normal"] nav button:not(.active):hover { background: var(--hover); }
-[data-style="normal"] :is(.card, .savebar) { background: var(--sheet); border-color: var(--rim); border-radius: 10px; padding: 16px; box-shadow: inset 0 1px 0 var(--lift), 0 4px 10px -4px var(--drop); }
-[data-style="normal"] .savebar { bottom: 16px; padding: 10px 14px; }
-[data-style="normal"] .card h2 { font-size: 14px; }
-[data-style="normal"] :is(.tags, .swatches, .pick, p) + .row { margin-top: 12px; }
-[data-style="normal"] :is(main button, .modal button, .btn, .tag, .preset) { background: var(--face); border: 1px solid var(--rim); border-radius: 8px; box-shadow: inset 0 1px 0 var(--lift), 0 2px 4px -1px var(--drop); }
-[data-style="normal"] :is(main button, .modal button, .btn, .tag, .preset):hover { background: var(--face-hover); }
-[data-style="normal"] :is(main button, .modal button, .btn, .tag):active { box-shadow: var(--sunk); transform: translateY(1px); }
-[data-style="normal"] :is(main, .modal) button.primary { background: linear-gradient(color-mix(in srgb, var(--accent), #fff 14%), color-mix(in srgb, var(--accent), #000 9%)); border-color: color-mix(in srgb, var(--accent), #000 22%); }
-[data-style="normal"] :is(main, .modal) button.primary:hover { background: linear-gradient(color-mix(in srgb, var(--accent), #fff 22%), var(--accent)); filter: none; }
-[data-style="normal"] :is(nav button.active, .tag.on, .preset.cur, .seg button.on, .theme[aria-pressed=true]) { background: var(--face); border: 1px solid var(--accent); color: var(--text); font-weight: 500; box-shadow: inset 0 0 0 1px var(--accent), var(--glow); }
-[data-style="normal"] .theme[aria-pressed=true] { border-color: var(--root-accent); box-shadow: 0 0 0 1px var(--root-accent), 0 0 9px -1px var(--root-accent); }
-[data-style="normal"] .seg button:not(.on) { background: none; border-color: transparent; box-shadow: none; }
-[data-style="normal"] :is(input:is([type=text], [type=number], [type=time], [type=password]), select, .log, pre, .pick, .seg) { border-color: var(--rim); border-radius: 8px; box-shadow: var(--sunk); }
-[data-style="normal"] .preview { border: 1px solid var(--rim); border-radius: 8px; box-shadow: inset 0 2px 6px #000c, 0 1px 0 var(--lift); }
-[data-style="normal"] .field { padding: 10px 0; }
-[data-style="normal"] .bar { height: 6px; border-radius: 3px; background: var(--field); box-shadow: var(--sunk); }
-[data-style="normal"] input[type=checkbox] { accent-color: var(--accent); }
-[data-style="normal"] .field input[type=checkbox] { appearance: none; width: 40px; height: 22px; margin: 0; border-radius: 11px; cursor: pointer; background: var(--field); box-shadow: var(--sunk); transition: background-color .15s; }
-[data-style="normal"] .field input[type=checkbox]::before { content: ""; display: block; width: 16px; height: 16px; margin: 3px; border-radius: 50%; background: linear-gradient(#f4f4f6, #a9a9b1); box-shadow: 0 1px 2px #0008; transition: transform .15s; }
-[data-style="normal"] .field input[type=checkbox]:checked { background: var(--accent); box-shadow: inset 0 1px 3px #0005, var(--glow); }
-[data-style="normal"] .field input[type=checkbox]:checked::before { transform: translateX(18px); }
-[data-style="normal"] input[type=range] { appearance: none; height: 26px; background: linear-gradient(var(--field), var(--field)) center / 100% 6px no-repeat; }
-[data-style="normal"] input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #0006; background: linear-gradient(#f4f4f6, #a9a9b1); box-shadow: 0 2px 4px var(--drop), 0 0 0 2px var(--accent); }
-[data-style="normal"] :is(input, select, button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-@media (prefers-reduced-motion: reduce) { [data-style="normal"] * { transition: none !important; } }
-:root[data-style="retro"] {
-  --bg: #c6c7cb; --surface: #d3d4d8; --line: #a3a4ab; --text: #1d1d21; --muted: #55565e; --field: #121215; --hover: #f1f1f3; color-scheme: light;
-  --key: linear-gradient(#f0f0f2, #d2d3d7); --keyedge: #8f9098; --lift: #ffffffcc; --drop: #00000055; --shown: #ffb891; --accent: #e08a55; --steel: #74757d; --brush: #00000009;
-}
-:root[data-style="retro"][data-theme="dark"] {
-  --bg: #25252a; --surface: #2a2a30; --line: #3e3f46; --text: #ece9e4; --muted: #9b9aa1; --accent: #ffb891; --field: #0d0d10; --hover: #42434a; color-scheme: dark;
-  --key: linear-gradient(#393a41, #2b2c31); --keyedge: #17171a; --lift: #ffffff24; --drop: #000000a6; --steel: #5c5d65; --brush: #ffffff06;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-style="retro"]:not([data-theme="light"]) {
-    --bg: #25252a; --surface: #2a2a30; --line: #3e3f46; --text: #ece9e4; --muted: #9b9aa1; --accent: #ffb891; --field: #0d0d10; --hover: #42434a; color-scheme: dark;
-    --key: linear-gradient(#393a41, #2b2c31); --keyedge: #17171a; --lift: #ffffff24; --drop: #000000a6; --steel: #5c5d65; --brush: #ffffff06;
-  }
-}
-[data-style="retro"] body { background: repeating-linear-gradient(0deg, var(--brush) 0 1px, transparent 1px 3px), var(--bg); }
-[data-style="retro"] h1, [data-style="retro"] .card h2, [data-style="retro"] nav button, [data-style="retro"] th { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; }
-[data-style="retro"] .card, [data-style="retro"] .savebar {
-  --screw: radial-gradient(circle, #0c0c0e 0 2px, #6f7078 2.6px 4px, #2c2c31 4.6px 5.4px, transparent 6px);
-  background: var(--screw) 5px 5px / 12px 12px no-repeat, var(--screw) calc(100% - 5px) 5px / 12px 12px no-repeat,
-    var(--screw) 5px calc(100% - 5px) / 12px 12px no-repeat, var(--screw) calc(100% - 5px) calc(100% - 5px) / 12px 12px no-repeat, var(--surface);
-  border-color: var(--keyedge); border-radius: 9px; padding: 20px; box-shadow: inset 0 1px 0 var(--lift), 0 3px 8px -2px var(--drop);
-}
-[data-style="retro"] .tags + .row { margin-top: 10px; }
-[data-style="retro"] nav { gap: 6px; border-bottom: 1px solid var(--line); padding: 4px 2px 12px; }
-[data-style="retro"] button, [data-style="retro"] .btn, [data-style="retro"] .tag, [data-style="retro"] .preset, [data-style="retro"] nav button {
-  background: var(--key); border: 1px solid var(--keyedge); border-radius: 7px; box-shadow: inset 0 1px 0 var(--lift), 0 2px 4px -1px var(--drop);
-}
-[data-style="retro"] button:hover, [data-style="retro"] .btn:hover, [data-style="retro"] .tag:hover, [data-style="retro"] .preset:hover { background: var(--hover); }
-[data-style="retro"] button:active, [data-style="retro"] .btn:active, [data-style="retro"] .tag:active { box-shadow: inset 0 2px 5px var(--drop); transform: translateY(1px); }
-[data-style="retro"] button.primary, [data-style="retro"] .tag.on, [data-style="retro"] nav button.active, [data-style="retro"] .preset.cur {
-  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 55%, transparent), transparent 75%), var(--key);
-  color: var(--text); border-color: var(--keyedge); box-shadow: inset 0 1px 4px var(--drop), 0 0 10px -3px var(--accent);
-}
-[data-style="retro"] input:is([type=text], [type=number], [type=time], [type=password]), [data-style="retro"] select,
-[data-style="retro"] .log, [data-style="retro"] pre, [data-style="retro"] .pick, [data-style="retro"] .preview {
-  background: var(--field); color: #ece9e4; border: 2px solid var(--steel); border-radius: 7px; box-shadow: inset 0 2px 6px #000c; color-scheme: dark;
-}
-[data-style="retro"] .log, [data-style="retro"] pre { color: var(--shown); }
-[data-style="retro"] .log .ok { color: #7fd68a; } [data-style="retro"] .log .err { color: #ff8a78; }
-[data-style="retro"] input[type=checkbox] {
-  appearance: none; width: 44px; height: 24px; margin: 0; border: 2px solid var(--steel); border-radius: 7px; cursor: pointer; background: #0d0d10; box-shadow: inset 0 2px 4px #000c; transition: background-color .15s;
-}
-[data-style="retro"] input[type=checkbox]::before {
-  content: ""; display: block; width: 18px; height: 16px; margin: 2px; border-radius: 4px; transition: transform .15s;
-  background: linear-gradient(90deg, transparent 5px, #55565c 5px 6px, transparent 6px 8.5px, #55565c 8.5px 9.5px, transparent 9.5px 12px, #55565c 12px 13px, transparent 13px), linear-gradient(#d2d2d6, #8f9097);
-}
-[data-style="retro"] input[type=checkbox]:checked { background: color-mix(in srgb, var(--accent) 65%, #0d0d10); }
-[data-style="retro"] input[type=checkbox]:checked::before { transform: translateX(18px); }
-[data-style="retro"] input[type=range] { appearance: none; height: 26px; background: linear-gradient(var(--field), var(--field)) center / 100% 6px no-repeat; }
-[data-style="retro"] input[type=range]::-webkit-slider-thumb { appearance: none; width: 16px; height: 24px; border-radius: 4px; border: 1px solid #1a1a1d; background: linear-gradient(transparent 10px, #ffb891 10px 12px, transparent 12px), linear-gradient(#d2d2d6, #8f9097); box-shadow: 0 2px 4px #0009; }
-[data-style="retro"] .dot { width: 11px; height: 11px; border: 2px solid var(--steel); box-shadow: 0 0 6px -1px var(--err); } [data-style="retro"] .dot.on { box-shadow: 0 0 7px var(--ok); }
-[data-style="retro"] .bar { height: 10px; border-radius: 3px; background: var(--field); } [data-style="retro"] .bar div { background: repeating-linear-gradient(90deg, var(--accent) 0 5px, transparent 5px 7px); }
-@media (prefers-reduced-motion: reduce) { [data-style="retro"] * { transition: none !important; } }
-[data-style="retro"] .theme { padding: 6px; }
-[data-style="retro"] :is(.theme[aria-pressed=true], .seg button.on) { color: var(--text); background: radial-gradient(ellipse at center, color-mix(in srgb, var(--root-accent) 55%, transparent), transparent 75%), var(--key); }
+:root body { font-family: "Segoe UI Variable Text", system-ui, "Segoe UI", sans-serif; }
+:root nav { gap: 6px; padding: 4px 2px 12px; }
+:root nav button { display: flex; align-items: center; gap: 8px; border: 1px solid transparent; border-radius: 8px; transition: background-color .12s, color .12s; }
+:root nav svg { display: block; flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+:root nav button:not(.active):hover { background: var(--hover); }
+:root :is(.card, .savebar) { background: var(--sheet); border-color: var(--rim); border-radius: 10px; padding: 16px; box-shadow: inset 0 1px 0 var(--lift), 0 4px 10px -4px var(--drop); }
+:root .savebar { bottom: 16px; padding: 10px 14px; }
+:root .card h2 { font-size: 14px; }
+:root :is(.tags, .swatches, .pick, p) + .row { margin-top: 12px; }
+:root :is(main button, .modal button, .btn, .tag, .preset) { background: var(--face); border: 1px solid var(--rim); border-radius: 8px; box-shadow: inset 0 1px 0 var(--lift), 0 2px 4px -1px var(--drop); }
+:root :is(main button, .modal button, .btn, .tag, .preset):hover { background: var(--face-hover); }
+:root :is(main button, .modal button, .btn, .tag):active { box-shadow: var(--sunk); transform: translateY(1px); }
+:root :is(main, .modal) button.primary { background: linear-gradient(color-mix(in srgb, var(--accent), #fff 14%), color-mix(in srgb, var(--accent), #000 9%)); border-color: color-mix(in srgb, var(--accent), #000 22%); }
+:root :is(main, .modal) button.primary:hover { background: linear-gradient(color-mix(in srgb, var(--accent), #fff 22%), var(--accent)); filter: none; }
+:root :is(nav button.active, .tag.on, .preset.cur, .seg button.on, .theme[aria-pressed=true]) { background: var(--face); border: 1px solid var(--accent); color: var(--text); font-weight: 500; box-shadow: inset 0 0 0 1px var(--accent), var(--glow); }
+:root .theme[aria-pressed=true] { border-color: var(--root-accent); box-shadow: 0 0 0 1px var(--root-accent), 0 0 9px -1px var(--root-accent); }
+:root .seg button:not(.on) { background: none; border-color: transparent; box-shadow: none; }
+:root :is(input:is([type=text], [type=number], [type=time], [type=password]), select, .log, pre, .pick, .seg) { border-color: var(--rim); border-radius: 8px; box-shadow: var(--sunk); }
+:root .preview { border: 1px solid var(--rim); border-radius: 8px; box-shadow: inset 0 2px 6px #000c, 0 1px 0 var(--lift); }
+:root .field { padding: 10px 0; }
+:root .bar { height: 6px; border-radius: 3px; background: var(--field); box-shadow: var(--sunk); }
+:root input[type=checkbox] { accent-color: var(--accent); }
+:root .field input[type=checkbox] { appearance: none; width: 40px; height: 22px; margin: 0; border-radius: 11px; cursor: pointer; background: var(--field); box-shadow: var(--sunk); transition: background-color .15s; }
+:root .field input[type=checkbox]::before { content: ""; display: block; width: 16px; height: 16px; margin: 3px; border-radius: 50%; background: linear-gradient(#f4f4f6, #a9a9b1); box-shadow: 0 1px 2px #0008; transition: transform .15s; }
+:root .field input[type=checkbox]:checked { background: var(--accent); box-shadow: inset 0 1px 3px #0005, var(--glow); }
+:root .field input[type=checkbox]:checked::before { transform: translateX(18px); }
+:root input[type=range] { appearance: none; height: 26px; background: linear-gradient(var(--field), var(--field)) center / 100% 6px no-repeat; }
+:root input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #0006; background: linear-gradient(#f4f4f6, #a9a9b1); box-shadow: 0 2px 4px var(--drop), 0 0 0 2px var(--accent); }
+:root :is(input, select, button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 <script>try { const u = JSON.parse(localStorage.getItem('led_look')); if (u) Object.assign(document.documentElement.dataset, u); } catch (e) {}</script>
 </head>
@@ -390,12 +335,10 @@ nav svg { display: none; }
   <section id="tab-settings" class="panel">
     <div class="card wide">
       <h2>Aussehen</h2>
-      <div class="field"><span>Stil<small>Retro sieht aus wie ein echtes Gerät</small></span><span class="seg" id="styleSeg"><button data-v="normal">Normal</button><button data-v="retro">Retro</button><input type="hidden" data-k="ui.style"></span></div>
       <label class="field"><span>Sprache<small>Automatisch nimmt die Sprache des Browsers. Wochentag und Wetter auf dem Schild folgen einer fest gewählten Sprache.</small></span><select data-k="ui.language" id="langSel"></select></label>
-      <label class="field"><span>Eigene Akzentfarbe<small>Sonst passt sie zum Stil und zum Theme</small></span><span class="row" style="margin:0"><input type="color" data-k="ui.accent"><input type="checkbox" data-k="ui.own_accent"></span></label>
+      <label class="field"><span>Eigene Akzentfarbe<small>Sonst passt sie zum Theme</small></span><span class="row" style="margin:0"><input type="color" data-k="ui.accent"><input type="checkbox" data-k="ui.own_accent"></span></label>
       <div class="themes" id="themeTiles"></div>
       <input type="hidden" data-k="ui.theme">
-      <p class="muted" id="retroNote" style="margin-top:10px" hidden>Im Retro-Stil zählt nur, ob das Theme hell oder dunkel ist.</p>
     </div>
     <div class="col">
       <div class="card">
@@ -568,13 +511,6 @@ Beenden|Quit|Quitter|Salir|Zakończ|Çıkış
 An|On|Activé|Sí|Wł.|Açık
 Aus|Off|Désactivé|No|Wył.|Kapalı
 Ändern|Change|Modifier|Cambiar|Zmień|Değiştir
-Gerät|Device|Appareil|Aparato|Urządzenie|Cihaz
-Silber|Silver|Argent|Plata|Srebro|Gümüş
-Creme|Cream|Crème|Crema|Kremowy|Krem
-Nussbaum|Walnut|Noyer|Nogal|Orzech|Ceviz
-Nachtblau|Night blue|Bleu nuit|Azul noche|Granat|Gece mavisi
-Funkgrün|Radio green|Vert radio|Verde radio|Radiowa zieleń|Telsiz yeşili
-Retro sieht aus wie ein echtes Gerät|Retro looks like a real device|Rétro ressemble à un vrai appareil|Retro parece un aparato de verdad|Retro wygląda jak prawdziwe urządzenie|Retro gerçek bir cihaz gibi görünür
 Steuerung|Control|Commande|Control|Sterowanie|Kontrol
 Zeitpläne|Schedules|Horaires|Horarios|Harmonogramy|Zaman planları
 Live-Regeln|Live rules|Règles live|Reglas en vivo|Reguły na żywo|Canlı kurallar
@@ -629,11 +565,9 @@ Name|Name|Nom|Nombre|Nazwa|Ad
 Muster|Pattern|Motif|Patrón|Wzorzec|Desen
 Hierhin kann ein Rechner im Netz seinen Status senden:|A computer on the network can send its status here:|Un ordinateur du réseau peut envoyer son état ici :|Un equipo de la red puede enviar aquí su estado:|Tu komputer w sieci może wysyłać swój stan:|Ağdaki bir bilgisayar durumunu buraya gönderebilir:
 Normal|Normal|Normal|Normal|Normalny|Normal
-Retro|Retro|Rétro|Retro|Retro|Retro
 Automatisch nimmt die Sprache des Browsers. Wochentag und Wetter auf dem Schild folgen einer fest gewählten Sprache.|Automatic uses the browser language. Weekday and weather on the sign follow a language you pick here.|Automatique suit la langue du navigateur. Le jour et la météo du panneau suivent une langue choisie ici.|Automático usa el idioma del navegador. El día y el tiempo del letrero siguen el idioma que elijas aquí.|Automatycznie używa języka przeglądarki. Dzień i pogoda na tablicy używają języka wybranego tutaj.|Otomatik, tarayıcının dilini kullanır. Tabeladaki gün ve hava durumu burada seçilen dili izler.
 Eigene Akzentfarbe|Custom accent colour|Couleur d'accent perso|Color de acento propio|Własny kolor akcentu|Özel vurgu rengi
-Sonst passt sie zum Stil und zum Theme|Otherwise it matches the style and theme|Sinon elle suit le style et le thème|Si no, combina con el estilo y el tema|W przeciwnym razie pasuje do stylu i motywu|Yoksa stile ve temaya uyar
-Im Retro-Stil zählt nur, ob das Theme hell oder dunkel ist.|In retro style, only light or dark matters.|En style rétro, seul compte le thème clair ou sombre.|En el estilo retro solo importa si el tema es claro u oscuro.|W stylu retro liczy się tylko, czy motyw jest jasny, czy ciemny.|Retro stilde yalnızca temanın açık veya koyu olması önemlidir.
+Sonst passt sie zum Theme|Otherwise it matches the theme|Sinon elle suit le thème|Si no, combina con el tema|W przeciwnym razie pasuje do motywu|Yoksa temaya uyar
 Display|Display|Écran|Pantalla|Wyświetlacz|Ekran
 Verbinden|Connect|Connecter|Conectar|Połącz|Bağlan
 Trennen|Disconnect|Déconnecter|Desconectar|Rozłącz|Bağlantıyı kes
@@ -1048,17 +982,16 @@ function pick(key, value) {
   el.dispatchEvent(new Event('input'));
 }
 $('themeTiles').onclick = e => { const b = e.target.closest('.theme'); if (b) pick('ui.theme', b.dataset.id); };
-$('styleSeg').onclick = e => { if (e.target.dataset.v) pick('ui.style', e.target.dataset.v); };
+
 systemDark.addEventListener('change', () => {
   $('themeTiles').querySelector('[data-id=auto] .mini').dataset.look = lookOf('auto');
   if (S && !dirty) applyTheme(S.settings.ui);
 });
 
 function applyTheme(ui) {
-  const root = document.documentElement, retro = ui.style === 'retro';
+  const root = document.documentElement;
   setLang(ui.language || 'auto');
   root.dataset.look = lookOf(ui.theme);
-  root.dataset.style = retro ? 'retro' : 'normal';
   root.style.removeProperty('--accent');
   root.dataset.theme = getComputedStyle(root.querySelector(`.mini[data-look="${root.dataset.look}"]`)).colorScheme;
   if (ui.own_accent) root.style.setProperty('--accent', ui.accent);
@@ -1067,9 +1000,7 @@ function applyTheme(ui) {
   root.style.setProperty('--accent-text', lum > 140 ? '#1e130c' : '#ffffff');
   root.style.setProperty('--root-accent', accent);
   document.querySelectorAll('.theme').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === (OLD_THEMES[ui.theme] || ui.theme)));
-  document.querySelectorAll('#styleSeg button').forEach(b => { b.classList.toggle('on', b.dataset.v === root.dataset.style); b.setAttribute('aria-pressed', b.dataset.v === root.dataset.style); });
-  $('retroNote').hidden = !retro;
-  try { localStorage.setItem('led_look', JSON.stringify({look: root.dataset.look, style: root.dataset.style, theme: root.dataset.theme})); } catch (e) {}
+  try { localStorage.setItem('led_look', JSON.stringify({look: root.dataset.look, theme: root.dataset.theme})); } catch (e) {}
   $('brand').textContent = ui.title || 'LED Studio';
   document.title = ui.title || 'LED Studio';
 }
