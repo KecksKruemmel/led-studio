@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LED Studio</title>
+<link rel="icon" href="data:,">
 <style>
 [data-look="dunkel"]{--plate:#131416;--key:#1c1d20;--text:#ececee;--muted:#9195a0;--accent:#ffa76b;--well:#0d0e10;color-scheme:dark}
 [data-look="hell"]{--plate:#fafafb;--key:#ffffff;--text:#1b1c1f;--muted:#646872;--accent:#c2511a;--well:#f0f0f3;color-scheme:light}
@@ -61,7 +62,7 @@ input:focus, select:focus, button:focus-visible { outline: 2px solid var(--accen
 input.w, select.w { width: 100%; }
 input[type=range] { width: 100%; accent-color: var(--accent); }
 input[type=color] { width: 36px; height: 30px; padding: 1px; border: 1px solid var(--line); border-radius: 5px; background: var(--field); cursor: pointer; }
-.field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.field { display: grid; grid-template-columns: minmax(min-content, 1fr) minmax(0, auto); gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .field:last-child { border-bottom: none; }
 .field > span small { display: block; color: var(--muted); font-size: 12px; }
 .field input[type=number] { width: 84px; }
@@ -129,53 +130,46 @@ pre { background: var(--field); border: 1px solid var(--line); border-radius: 5p
 .theme .sheet span::after { content: ""; position: absolute; right: 6px; bottom: 6px; width: 20px; height: 9px; border-radius: 3px; background: var(--accent); }
 .theme .name { display: block; padding: 6px 5px 3px; }
 .wide { grid-column: 1 / -1; }
+@media (max-width: 600px) { nav { flex-wrap: wrap; } .card:has(> table) { overflow-x: auto; } }
+@media (prefers-reduced-motion: reduce) { .dot.wait { animation: none; } }
 nav svg { display: none; }
-.page { display: none; }
-[data-style="normal"] body { padding: 0; background: var(--well); font-family: "Segoe UI Variable Text", system-ui, "Segoe UI", sans-serif; }
-[data-style="normal"] .wrap { max-width: none; display: grid; grid-template-columns: 212px minmax(0, 1fr); min-height: 100vh; }
-[data-style="normal"] .side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 14px; padding: 20px 10px 18px; }
-[data-style="normal"] header { display: contents; }
-[data-style="normal"] h1 { padding: 0 10px; font-size: 15px; overflow-wrap: anywhere; }
-[data-style="normal"] .status { order: 3; margin-top: auto; flex-direction: column; gap: 4px; padding: 0 10px; font-size: 12px; }
-[data-style="normal"] .status b { font-weight: 500; }
-[data-style="normal"] nav { flex-direction: column; margin: 0; border: 0; }
-[data-style="normal"] nav svg { display: block; flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-[data-style="normal"] nav button { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 10px; border: 0; border-radius: 8px; font-size: 13px; text-align: left; transition: background-color .12s, color .12s; }
-[data-style="normal"] nav button:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
-[data-style="normal"] nav button.active { background: var(--chosen); font-weight: 500; }
-[data-style="normal"] main { min-width: 0; margin: 8px 8px 8px 0; padding: 22px 26px 40px; border: 1px solid var(--line); border-radius: 12px; background: var(--plate); }
-[data-style="normal"] .panel { padding: 0; max-width: 1240px; }
-[data-style="normal"] #tab-settings.active, [data-style="normal"] #tab-auto.active { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-[data-style="normal"] .page { display: block; grid-column: 1 / -1; }
-[data-style="normal"] .page h2 { font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
-[data-style="normal"] .page p { color: var(--muted); font-size: 13px; }
-[data-style="normal"] .card { border-radius: 10px; padding: 16px; }
-[data-style="normal"] .card h2 { font-size: 14px; }
-[data-style="normal"] .field { padding: 10px 0; }
-[data-style="normal"] :is(button, .btn, .preset, .tag, .log, pre, .pick) { border-radius: 8px; }
-[data-style="normal"] :is(.tags, .swatches, .pick, p) + .row { margin-top: 12px; }
-[data-style="normal"] .seg button { border-radius: 6px; }
-[data-style="normal"] .theme { border-radius: 10px; }
-[data-style="normal"] :is(input[type=text], input[type=number], input[type=time], input[type=password], input[type=color], select) { border-radius: 7px; }
-[data-style="normal"] button.primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--text)); filter: none; }
-[data-style="normal"] .tag.on { background: var(--chosen); border-color: transparent; color: var(--text); }
-[data-style="normal"] .theme[aria-pressed=true] { outline: 2px solid var(--root-accent); outline-offset: -1px; }
-[data-style="normal"] .savebar { border-radius: 10px; bottom: 16px; margin: 0; box-shadow: 0 8px 24px -12px #0008; }
-[data-style="normal"] .field input[type=checkbox] { appearance: none; width: 36px; height: 20px; margin: 0; border-radius: 10px; cursor: pointer; background: color-mix(in srgb, var(--text) 26%, transparent); transition: background-color .15s; }
-[data-style="normal"] .field input[type=checkbox]::before { content: ""; display: block; width: 14px; height: 14px; margin: 3px; border-radius: 50%; background: #fff; transition: transform .15s; }
-[data-style="normal"] .field input[type=checkbox]:checked { background: var(--accent); }
-[data-style="normal"] .field input[type=checkbox]:checked::before { transform: translateX(16px); background: var(--accent-text); }
-[data-style="normal"] input[type=checkbox] { accent-color: var(--accent); }
-[data-style="normal"] :is(input, select, button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-@media (max-width: 860px) {
-  [data-style="normal"] .wrap { display: block; }
-  [data-style="normal"] .side { position: sticky; z-index: 20; height: auto; gap: 8px; padding: 12px 10px 8px; background: var(--well); }
-  [data-style="normal"] .status { order: 0; margin: 0; flex-direction: row; gap: 4px 12px; }
-  [data-style="normal"] .page { order: -2; }
-  [data-style="normal"] nav { flex-direction: row; }
-  [data-style="normal"] main { margin: 0; padding: 18px 14px 40px; border-width: 1px 0 0; }
-  [data-style="normal"] #tab-settings.active, [data-style="normal"] #tab-auto.active { grid-template-columns: minmax(0, 1fr); }
+[data-style="normal"] {
+  --face: linear-gradient(light-dark(#fff, color-mix(in srgb, var(--key), #fff 13%)), light-dark(color-mix(in srgb, var(--plate), #000 6%), color-mix(in srgb, var(--key), #000 16%)));
+  --face-hover: linear-gradient(light-dark(#fff, color-mix(in srgb, var(--key), #fff 20%)), light-dark(color-mix(in srgb, var(--plate), #000 2%), color-mix(in srgb, var(--key), #fff 2%)));
+  --sheet: linear-gradient(170deg, light-dark(#fff, color-mix(in srgb, var(--key), #fff 7%)), light-dark(color-mix(in srgb, var(--plate), #000 3%), color-mix(in srgb, var(--key), #000 16%)));
+  --rim: light-dark(color-mix(in srgb, var(--plate), #000 17%), color-mix(in srgb, var(--key), #fff 24%)); --lift: light-dark(#fff, #ffffff29); --drop: light-dark(#0003, #0009);
+  --field: light-dark(color-mix(in srgb, var(--plate), #000 5%), color-mix(in srgb, var(--plate), #000 45%)); --sunk: inset 0 1px 3px var(--drop), 0 1px 0 var(--lift);
+  --glow: 0 0 9px -1px color-mix(in srgb, var(--accent) 60%, transparent);
 }
+[data-style="normal"] body { font-family: "Segoe UI Variable Text", system-ui, "Segoe UI", sans-serif; }
+[data-style="normal"] nav { gap: 6px; padding: 4px 2px 12px; }
+[data-style="normal"] nav button { display: flex; align-items: center; gap: 8px; border: 1px solid transparent; border-radius: 8px; transition: background-color .12s, color .12s; }
+[data-style="normal"] nav svg { display: block; flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+[data-style="normal"] nav button:not(.active):hover { background: var(--hover); }
+[data-style="normal"] :is(.card, .savebar) { background: var(--sheet); border-color: var(--rim); border-radius: 10px; padding: 16px; box-shadow: inset 0 1px 0 var(--lift), 0 4px 10px -4px var(--drop); }
+[data-style="normal"] .savebar { bottom: 16px; padding: 10px 14px; }
+[data-style="normal"] .card h2 { font-size: 14px; }
+[data-style="normal"] :is(.tags, .swatches, .pick, p) + .row { margin-top: 12px; }
+[data-style="normal"] :is(main button, .modal button, .btn, .tag, .preset) { background: var(--face); border: 1px solid var(--rim); border-radius: 8px; box-shadow: inset 0 1px 0 var(--lift), 0 2px 4px -1px var(--drop); }
+[data-style="normal"] :is(main button, .modal button, .btn, .tag, .preset):hover { background: var(--face-hover); }
+[data-style="normal"] :is(main button, .modal button, .btn, .tag):active { box-shadow: var(--sunk); transform: translateY(1px); }
+[data-style="normal"] :is(main, .modal) button.primary { background: linear-gradient(color-mix(in srgb, var(--accent), #fff 14%), color-mix(in srgb, var(--accent), #000 9%)); border-color: color-mix(in srgb, var(--accent), #000 22%); }
+[data-style="normal"] :is(main, .modal) button.primary:hover { background: linear-gradient(color-mix(in srgb, var(--accent), #fff 22%), var(--accent)); filter: none; }
+[data-style="normal"] :is(nav button.active, .tag.on, .preset.cur, .seg button.on, .theme[aria-pressed=true]) { background: var(--face); border: 1px solid var(--accent); color: var(--text); font-weight: 500; box-shadow: inset 0 0 0 1px var(--accent), var(--glow); }
+[data-style="normal"] .theme[aria-pressed=true] { border-color: var(--root-accent); box-shadow: 0 0 0 1px var(--root-accent), 0 0 9px -1px var(--root-accent); }
+[data-style="normal"] .seg button:not(.on) { background: none; border-color: transparent; box-shadow: none; }
+[data-style="normal"] :is(input:is([type=text], [type=number], [type=time], [type=password]), select, .log, pre, .pick, .seg) { border-color: var(--rim); border-radius: 8px; box-shadow: var(--sunk); }
+[data-style="normal"] .preview { border: 1px solid var(--rim); border-radius: 8px; box-shadow: inset 0 2px 6px #000c, 0 1px 0 var(--lift); }
+[data-style="normal"] .field { padding: 10px 0; }
+[data-style="normal"] .bar { height: 6px; border-radius: 3px; background: var(--field); box-shadow: var(--sunk); }
+[data-style="normal"] input[type=checkbox] { accent-color: var(--accent); }
+[data-style="normal"] .field input[type=checkbox] { appearance: none; width: 40px; height: 22px; margin: 0; border-radius: 11px; cursor: pointer; background: var(--field); box-shadow: var(--sunk); transition: background-color .15s; }
+[data-style="normal"] .field input[type=checkbox]::before { content: ""; display: block; width: 16px; height: 16px; margin: 3px; border-radius: 50%; background: linear-gradient(#f4f4f6, #a9a9b1); box-shadow: 0 1px 2px #0008; transition: transform .15s; }
+[data-style="normal"] .field input[type=checkbox]:checked { background: var(--accent); box-shadow: inset 0 1px 3px #0005, var(--glow); }
+[data-style="normal"] .field input[type=checkbox]:checked::before { transform: translateX(18px); }
+[data-style="normal"] input[type=range] { appearance: none; height: 26px; background: linear-gradient(var(--field), var(--field)) center / 100% 6px no-repeat; }
+[data-style="normal"] input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #0006; background: linear-gradient(#f4f4f6, #a9a9b1); box-shadow: 0 2px 4px var(--drop), 0 0 0 2px var(--accent); }
+[data-style="normal"] :is(input, select, button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) { [data-style="normal"] * { transition: none !important; } }
 :root[data-style="retro"] {
   --bg: #c6c7cb; --surface: #d3d4d8; --line: #a3a4ab; --text: #1d1d21; --muted: #55565e; --field: #121215; --hover: #f1f1f3; color-scheme: light;
@@ -257,7 +251,6 @@ nav svg { display: none; }
   <main>
 
   <section id="tab-control" class="panel active">
-    <div class="page"><h2>Steuerung</h2><p>Was das Schild gerade zeigt und wie hell es ist</p></div>
     <div class="col">
       <div class="card">
         <h2>Schnellsteuerung</h2>
@@ -335,7 +328,6 @@ nav svg { display: none; }
   </section>
 
   <section id="tab-auto" class="panel">
-    <div class="page"><h2>Zeitpläne</h2><p>Presets nach Uhrzeit oder der Reihe nach</p></div>
     <div class="col">
       <div class="card">
         <div class="row" style="justify-content:space-between"><h2 style="margin:0">Zeitpläne</h2><button class="sm primary" id="schedNew">Neu</button></div>
@@ -363,7 +355,6 @@ nav svg { display: none; }
   </section>
 
   <section id="tab-live" class="panel">
-    <div class="page"><h2>Live-Regeln</h2><p>Welches Programm welchen Text anzeigt</p></div>
     <div class="col">
       <div class="card">
         <h2>Kombination und Fallback</h2>
@@ -397,7 +388,6 @@ nav svg { display: none; }
   </section>
 
   <section id="tab-settings" class="panel">
-    <div class="page"><h2>Einstellungen</h2><p>Aussehen, Display und alles, was im Hintergrund läuft</p></div>
     <div class="card wide">
       <h2>Aussehen</h2>
       <div class="field"><span>Stil<small>Retro sieht aus wie ein echtes Gerät</small></span><span class="seg" id="styleSeg"><button data-v="normal">Normal</button><button data-v="retro">Retro</button><input type="hidden" data-k="ui.style"></span></div>
@@ -490,7 +480,6 @@ nav svg { display: none; }
   </section>
 
   <section id="tab-system" class="panel">
-    <div class="page"><h2>System</h2><p>Zustand, Sicherung und Zugriff</p></div>
     <div class="col">
       <div class="card">
         <h2>Zugriffsschutz</h2>
@@ -592,7 +581,6 @@ Live-Regeln|Live rules|Règles live|Reglas en vivo|Reguły na żywo|Canlı kural
 System|System|Système|Sistema|System|Sistem
 Display getrennt|Display disconnected|Écran déconnecté|Pantalla desconectada|Wyświetlacz rozłączony|Ekran bağlı değil
 Nachtmodus|Night mode|Mode nuit|Modo noche|Tryb nocny|Gece modu
-Was das Schild gerade zeigt und wie hell es ist|What the sign shows right now and how bright it is|Ce que le panneau affiche et sa luminosité|Lo que muestra el letrero y su brillo|Co pokazuje tablica i jak jasno świeci|Tabelanın şu an ne gösterdiği ve ne kadar parlak olduğu
 Schnellsteuerung|Quick controls|Commandes rapides|Control rápido|Szybkie sterowanie|Hızlı kontrol
 Live-Erkennung|Live detection|Détection live|Detección en vivo|Wykrywanie na żywo|Canlı algılama
 Live-Erkennung: an|Live detection: on|Détection live : activée|Detección en vivo: sí|Wykrywanie na żywo: wł.|Canlı algılama: açık
@@ -623,13 +611,11 @@ Presets|Presets|Préréglages|Plantillas|Szablony|Hazır ayarlar
 Neu|New|Nouveau|Nuevo|Nowy|Yeni
 Aktuelle Anzeige speichern|Save current sign|Enregistrer l'affichage actuel|Guardar lo que se muestra|Zapisz to, co widać|Şu ankini kaydet
 Suchen|Search|Rechercher|Buscar|Szukaj|Ara
-Presets nach Uhrzeit oder der Reihe nach|Presets by time of day or one after another|Préréglages selon l'heure ou à la suite|Plantillas por hora o una tras otra|Szablony według godziny lub po kolei|Saate göre veya sırayla hazır ayarlar
 Im Zeitfenster wird das Preset gesetzt. Danach läuft wieder die Live-Erkennung.|The preset is shown during its time window. After that, live detection takes over again.|Le préréglage s'affiche pendant sa plage horaire. Ensuite, la détection live reprend.|La plantilla se muestra durante su horario. Después vuelve la detección en vivo.|Szablon działa w swoim przedziale czasu. Potem wraca wykrywanie na żywo.|Hazır ayar kendi saat aralığında gösterilir. Sonra canlı algılama devam eder.
 Playlist|Playlist|Playlist|Lista|Playlista|Oynatma listesi
 Wechselt der Reihe nach durch die gewählten Presets. Eine manuelle Auswahl oder der Timer beendet sie.|Cycles through the chosen presets. A manual choice or the timer ends it.|Fait défiler les préréglages choisis. Un choix manuel ou le minuteur l'arrête.|Va pasando por las plantillas elegidas. Una elección manual o el temporizador la detiene.|Przełącza kolejno wybrane szablony. Ręczny wybór lub minutnik ją kończy.|Seçilen hazır ayarları sırayla gösterir. Elle seçim veya zamanlayıcı onu bitirir.
 Wechsel alle|Change every|Changer toutes les|Cambiar cada|Zmiana co|Değişim aralığı
 Sekunden|seconds|secondes|segundos|sekund|saniye
-Welches Programm welchen Text anzeigt|Which program shows which text|Quel programme affiche quel texte|Qué programa muestra qué texto|Który program pokazuje jaki tekst|Hangi program hangi metni gösterir
 Kombination und Fallback|Combining and fallback|Combinaison et texte de secours|Combinación y texto de reserva|Łączenie i tekst zapasowy|Birleştirme ve yedek metin
 Mehrere Programme verbinden|Combine several programs|Combiner plusieurs programmes|Unir varios programas|Łącz kilka programów|Birden çok programı birleştir
 Verbinder|Separator|Séparateur|Separador|Łącznik|Ayırıcı
@@ -642,7 +628,6 @@ Regeln|Rules|Règles|Reglas|Reguły|Kurallar
 Name|Name|Nom|Nombre|Nazwa|Ad
 Muster|Pattern|Motif|Patrón|Wzorzec|Desen
 Hierhin kann ein Rechner im Netz seinen Status senden:|A computer on the network can send its status here:|Un ordinateur du réseau peut envoyer son état ici :|Un equipo de la red puede enviar aquí su estado:|Tu komputer w sieci może wysyłać swój stan:|Ağdaki bir bilgisayar durumunu buraya gönderebilir:
-Aussehen, Display und alles, was im Hintergrund läuft|Appearance, display and everything running in the background|Apparence, écran et tout ce qui tourne en arrière-plan|Apariencia, pantalla y todo lo que va en segundo plano|Wygląd, wyświetlacz i wszystko, co działa w tle|Görünüm, ekran ve arka planda çalışan her şey
 Normal|Normal|Normal|Normal|Normalny|Normal
 Retro|Retro|Rétro|Retro|Retro|Retro
 Automatisch nimmt die Sprache des Browsers. Wochentag und Wetter auf dem Schild folgen einer fest gewählten Sprache.|Automatic uses the browser language. Weekday and weather on the sign follow a language you pick here.|Automatique suit la langue du navigateur. Le jour et la météo du panneau suivent une langue choisie ici.|Automático usa el idioma del navegador. El día y el tiempo del letrero siguen el idioma que elijas aquí.|Automatycznie używa języka przeglądarki. Dzień i pogoda na tablicy używają języka wybranego tutaj.|Otomatik, tarayıcının dilini kullanır. Tabeladaki gün ve hava durumu burada seçilen dili izler.
@@ -718,7 +703,6 @@ Keine Änderungen|No changes|Aucune modification|Sin cambios|Brak zmian|Değişi
 Ungespeicherte Änderungen|Unsaved changes|Modifications non enregistrées|Cambios sin guardar|Niezapisane zmiany|Kaydedilmemiş değişiklikler
 Verwerfen|Discard|Annuler|Descartar|Odrzuć|Vazgeç
 Speichern|Save|Enregistrer|Guardar|Zapisz|Kaydet
-Zustand, Sicherung und Zugriff|Status, backup and access|État, sauvegarde et accès|Estado, copia y acceso|Stan, kopia i dostęp|Durum, yedek ve erişim
 Zugriffsschutz|Access protection|Protection d'accès|Protección de acceso|Ochrona dostępu|Erişim koruması
 Token erzeugen|Create token|Créer un jeton|Crear token|Utwórz token|Token oluştur
 Schutz aus|Protection off|Protection désactivée|Quitar protección|Wyłącz ochronę|Korumayı kapat
@@ -962,7 +946,7 @@ function setLang(id) {
   lang = next;
   showLang();
   sig = {};
-  if (S) { const mode = $('animSelect').value, icon = $('iconSelect').value, font = $('fontSel').value; fillSelects(); $('animSelect').value = mode; $('iconSelect').value = icon; $('fontSel').value = font; setDirty(dirty); draftSig = ''; render(); }
+  if ($('animSelect').options.length) { const mode = $('animSelect').value, icon = $('iconSelect').value, font = $('fontSel').value; fillSelects(); $('animSelect').value = mode; $('iconSelect').value = icon; $('fontSel').value = font; setDirty(dirty); draftSig = ''; render(); }
 }
 function showLang() {
   document.documentElement.lang = lang;
