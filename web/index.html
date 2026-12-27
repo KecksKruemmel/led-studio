@@ -25,22 +25,17 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, "Segoe UI", sans-serif; padding: 0 16px 60px; overflow-x: hidden; }
-.wrap { max-width: 1180px; margin: 0 auto; }
-header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 14px 0 0; }
-h1 { font-size: 17px; font-weight: 600; }
+.wrap { max-width: 1192px; margin: 0 auto; }
 .status { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
 .status b { font-weight: 600; color: var(--text); }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--err); margin-right: 5px; }
 .dot.on { background: var(--ok); }
 .dot.wait { background: #d99a1e; animation: blink 1s infinite; }
 @keyframes blink { 50% { opacity: .3; } }
-nav { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); margin-top: 12px; }
-nav button { flex: none; background: none; border: none; border-bottom: 2px solid transparent; color: var(--muted); padding: 9px 14px; font: inherit; cursor: pointer; }
-nav button:hover { color: var(--text); }
-nav button.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
 .panel { display: none; gap: 16px; padding-top: 16px; }
-.panel.active { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); align-items: start; }
-@media (max-width: 860px) { .panel.active { grid-template-columns: minmax(0, 1fr); } #tab-control > .col:last-child { order: -1; } }
+.panel.active { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 40px; align-items: start; }
+#tab-control { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); }
+@media (max-width: 860px) { .panel.active, #tab-control { grid-template-columns: minmax(0, 1fr); } }
 .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px; min-width: 0; }
 .card h2 { font-size: 13px; font-weight: 600; margin-bottom: 10px; }
@@ -118,35 +113,18 @@ pre { background: var(--field); border: 1px solid var(--line); border-radius: 5p
 .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 8px; background: var(--field); border: 1px solid var(--line); }
 .seg button { border: 0; border-radius: 6px; padding: 4px 14px; background: none; color: var(--muted); }
 .seg button.on { background: var(--chosen); color: var(--text); }
-.themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; margin-top: 10px; }
-.theme { padding: 4px; border-radius: 10px; font-size: 12px; text-align: left; }
-.theme .mini { display: grid; grid-template-columns: 28% 1fr; height: 62px; border-radius: 7px; overflow: hidden; background: var(--well); }
-.theme .bars { display: grid; gap: 5px; align-content: start; padding: 11px 7px; }
-.theme .bars i { height: 3px; border-radius: 2px; background: var(--muted); }
-.theme .bars i:first-child { background: var(--text); }
-.theme .sheet { padding: 8px; background: var(--plate); border-radius: 6px 0 0 6px; }
-.theme .sheet span { display: block; position: relative; height: 100%; border-radius: 4px; background: var(--key); }
-.theme .sheet span::before { content: ""; position: absolute; left: 7px; top: 8px; width: 45%; height: 3px; border-radius: 2px; background: var(--text); }
-.theme .sheet span::after { content: ""; position: absolute; right: 6px; bottom: 6px; width: 20px; height: 9px; border-radius: 3px; background: var(--accent); }
-.theme .name { display: block; padding: 6px 5px 3px; }
 .wide { grid-column: 1 / -1; }
-@media (max-width: 600px) { nav { flex-wrap: wrap; } .card:has(> table) { overflow-x: auto; } }
+@media (max-width: 600px) { .card:has(> table) { overflow-x: auto; } }
 @media (prefers-reduced-motion: reduce) { .dot.wait { animation: none; } }
-nav svg { display: none; }
 :root {
   --face: linear-gradient(light-dark(#fff, color-mix(in srgb, var(--key), #fff 13%)), light-dark(color-mix(in srgb, var(--plate), #000 6%), color-mix(in srgb, var(--key), #000 16%)));
   --face-hover: linear-gradient(light-dark(#fff, color-mix(in srgb, var(--key), #fff 20%)), light-dark(color-mix(in srgb, var(--plate), #000 2%), color-mix(in srgb, var(--key), #fff 2%)));
   --sheet: linear-gradient(170deg, light-dark(#fff, color-mix(in srgb, var(--key), #fff 7%)), light-dark(color-mix(in srgb, var(--plate), #000 3%), color-mix(in srgb, var(--key), #000 16%)));
   --rim: light-dark(color-mix(in srgb, var(--plate), #000 17%), color-mix(in srgb, var(--key), #fff 24%)); --lift: light-dark(#fff, #ffffff29); --drop: light-dark(#0003, #0009);
+  --press: linear-gradient(light-dark(color-mix(in srgb, var(--plate), #000 16%), color-mix(in srgb, var(--key), #000 62%)), light-dark(color-mix(in srgb, var(--plate), #000 5%), color-mix(in srgb, var(--key), #000 32%))); --down: inset 0 1px 2px var(--drop), 0 1px 0 var(--lift);
   --field: light-dark(color-mix(in srgb, var(--plate), #000 5%), color-mix(in srgb, var(--plate), #000 45%)); --sunk: inset 0 1px 3px var(--drop), 0 1px 0 var(--lift);
-  --glow: 0 0 9px -1px color-mix(in srgb, var(--accent) 60%, transparent);
 }
 :root body { font-family: "Segoe UI Variable Text", system-ui, "Segoe UI", sans-serif; }
-:root nav { gap: 6px; padding: 4px 2px 12px; }
-:root nav button { display: flex; align-items: center; gap: 8px; border: 1px solid transparent; border-radius: 8px; transition: background-color .12s, color .12s; }
-:root nav svg { display: block; flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-:root nav button:not(.active):hover { background: var(--hover); }
-:root :is(.card, .savebar) { background: var(--sheet); border-color: var(--rim); border-radius: 10px; padding: 16px; box-shadow: inset 0 1px 0 var(--lift), 0 4px 10px -4px var(--drop); }
 :root .savebar { bottom: 16px; padding: 10px 14px; }
 :root .card h2 { font-size: 14px; }
 :root :is(.tags, .swatches, .pick, p) + .row { margin-top: 12px; }
@@ -155,20 +133,48 @@ nav svg { display: none; }
 :root :is(main button, .modal button, .btn, .tag):active { box-shadow: var(--sunk); transform: translateY(1px); }
 :root :is(main, .modal) button.primary { background: linear-gradient(color-mix(in srgb, var(--accent), #fff 14%), color-mix(in srgb, var(--accent), #000 9%)); border-color: color-mix(in srgb, var(--accent), #000 22%); }
 :root :is(main, .modal) button.primary:hover { background: linear-gradient(color-mix(in srgb, var(--accent), #fff 22%), var(--accent)); filter: none; }
-:root :is(nav button.active, .tag.on, .preset.cur, .seg button.on, .theme[aria-pressed=true]) { background: var(--face); border: 1px solid var(--accent); color: var(--text); font-weight: 500; box-shadow: inset 0 0 0 1px var(--accent), var(--glow); }
-:root .theme[aria-pressed=true] { border-color: var(--root-accent); box-shadow: 0 0 0 1px var(--root-accent), 0 0 9px -1px var(--root-accent); }
 :root .seg button:not(.on) { background: none; border-color: transparent; box-shadow: none; }
 :root :is(input:is([type=text], [type=number], [type=time], [type=password]), select, .log, pre, .pick, .seg) { border-color: var(--rim); border-radius: 8px; box-shadow: var(--sunk); }
 :root .preview { border: 1px solid var(--rim); border-radius: 8px; box-shadow: inset 0 2px 6px #000c, 0 1px 0 var(--lift); }
 :root .field { padding: 10px 0; }
 :root .bar { height: 6px; border-radius: 3px; background: var(--field); box-shadow: var(--sunk); }
 :root input[type=checkbox] { accent-color: var(--accent); }
-:root .field input[type=checkbox] { appearance: none; width: 40px; height: 22px; margin: 0; border-radius: 11px; cursor: pointer; background: var(--field); box-shadow: var(--sunk); transition: background-color .15s; }
-:root .field input[type=checkbox]::before { content: ""; display: block; width: 16px; height: 16px; margin: 3px; border-radius: 50%; background: linear-gradient(#f4f4f6, #a9a9b1); box-shadow: 0 1px 2px #0008; transition: transform .15s; }
-:root .field input[type=checkbox]:checked { background: var(--accent); box-shadow: inset 0 1px 3px #0005, var(--glow); }
-:root .field input[type=checkbox]:checked::before { transform: translateX(18px); }
-:root input[type=range] { appearance: none; height: 26px; background: linear-gradient(var(--field), var(--field)) center / 100% 6px no-repeat; }
-:root input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #0006; background: linear-gradient(#f4f4f6, #a9a9b1); box-shadow: 0 2px 4px var(--drop), 0 0 0 2px var(--accent); }
+:root .field input[type=checkbox] { appearance: none; flex: none; width: 40px; height: 22px; margin: 0; border-radius: 5px; cursor: pointer; border: 1px solid var(--rim); background: linear-gradient(var(--accent), var(--accent)) 8px 50% / 3px 10px no-repeat, var(--field); box-shadow: inset 0 1px 3px var(--drop); }
+:root .field input[type=checkbox]:not(:checked) { background: var(--field); }
+:root .field input[type=checkbox]::before { content: ""; display: block; width: 18px; height: 16px; margin: 2px; border-radius: 3px; background: linear-gradient(#5b5c61, #5b5c61) center / 1.5px 8px no-repeat, linear-gradient(#e4e4e8, #a2a2aa); box-shadow: 0 1px 2px #0008; transition: transform .15s; }
+:root .field input[type=checkbox]:checked::before { transform: translateX(16px); }
+:root input[type=range] { --v: .5; appearance: none; width: 100%; height: 36px; cursor: pointer; background: repeating-linear-gradient(90deg, transparent 0 2px, var(--bg) 2px 7px), linear-gradient(90deg, var(--accent) calc(var(--v) * 100%), color-mix(in srgb, var(--text) 20%, transparent) 0); background-size: 100% 10px; background-position: center; background-repeat: no-repeat; }
+:root input[type=range]::-webkit-slider-thumb { appearance: none; width: 12px; height: 22px; border-radius: 3px; border: 1px solid #0006; background: linear-gradient(#5b5c61, #5b5c61) center / 1.5px 50% no-repeat, linear-gradient(#e4e4e8, #a2a2aa); box-shadow: 0 2px 3px var(--drop); }
+:root :is(.card, .savebar) { background: none; border: 0; border-radius: 0; padding: 16px 0 12px; }
+:root .card + .card { border-top: 1px solid var(--line); }
+:root .modal .card { background: var(--sheet); border: 1px solid var(--rim); border-radius: 10px; padding: 18px; box-shadow: 0 18px 60px #000a; }
+:root .savebar { bottom: 0; padding: 12px 0; background: var(--bg); border-top: 1px solid var(--line); }
+.side { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin: 0 -16px; padding: 8px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
+h1 { font-size: 17px; font-weight: 600; white-space: nowrap; }
+h1 em { font-style: normal; color: var(--accent); }
+.side .status { margin-left: auto; }
+nav { display: flex; flex-wrap: wrap; gap: 4px; }
+nav button { min-height: 44px; background: none; border: 1px solid transparent; border-radius: 7px; color: var(--muted); padding: 0 13px; }
+nav button:hover { background: none; color: var(--text); }
+:root :is(nav button.active, .tag.on, .preset.cur, .seg button.on) { background: var(--press); border-color: transparent; color: var(--accent); box-shadow: var(--down); }
+.shown .preview { padding: 12px; }
+:root .shown { padding: 0; margin: 4px 0 8px; background: var(--sheet); border: 1px solid var(--rim); border-radius: 10px; box-shadow: inset 0 1px 0 var(--lift), 0 4px 10px -4px var(--drop); }
+:root .shown .preview { margin: 8px 8px 0; border-radius: 7px; }
+.shown .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 18px; }
+.shown .controls .state { flex: 1 1 200px; min-width: 0; }
+.shown .controls .state b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shown .preview-meta { justify-content: flex-start; margin-top: 2px; }
+.bright { display: flex; align-items: center; gap: 12px; flex: 0 1 330px; }
+.bright b { min-width: 44px; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+.shown .controls button { white-space: nowrap; }
+@media (max-width: 700px) { .side nav { order: 3; width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .side nav button { flex: none; padding: 0 11px; } .bright { flex: 1 0 100%; } .shown .controls { padding: 12px 14px; } .shown .controls button { flex: 1 1 auto; } }
+:root .bright input[type=range] { --bg: color-mix(in srgb, var(--key), #000 5%); }
+:root :is(main button, .modal button, .btn):not(.sm, .preset, .theme) { min-height: 44px; }
+.themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-top: 10px; }
+:root .theme { --face: linear-gradient(light-dark(#fff, color-mix(in srgb, var(--key), #fff 13%)), light-dark(color-mix(in srgb, var(--plate), #000 6%), color-mix(in srgb, var(--key), #000 16%))); --press: linear-gradient(light-dark(color-mix(in srgb, var(--plate), #000 16%), color-mix(in srgb, var(--key), #000 62%)), light-dark(color-mix(in srgb, var(--plate), #000 5%), color-mix(in srgb, var(--key), #000 32%))); display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 13px; border-radius: 7px; text-align: left; color: var(--text); background: var(--face); }
+.theme::after { content: ""; width: 12px; height: 12px; margin-left: auto; border-radius: 2px; background: var(--accent); }
+:root .theme[aria-pressed=true] { background: var(--press); box-shadow: var(--down); }
+.theme[aria-pressed=true]::before { content: ""; width: 5px; height: 10px; margin: -3px 2px 0 1px; border: solid var(--accent); border-width: 0 2px 2px 0; rotate: 42deg; }
 :root :is(input, select, button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -177,67 +183,35 @@ nav svg { display: none; }
 <body>
 <div class="wrap">
   <div class="side">
-  <header>
     <h1 id="brand">LED Studio</h1>
+  <nav id="tabs">
+    <button class="active" data-tab="control">Steuerung</button>
+    <button data-tab="auto">Zeitpläne</button>
+    <button data-tab="live">Live-Regeln</button>
+    <button data-tab="settings">Einstellungen</button>
+    <button data-tab="system">System</button>
+  </nav>
     <div class="status">
       <span><i class="dot" id="connDot"></i><b id="connTxt">Display getrennt</b></span>
       <span id="nightTxt" hidden>Nachtmodus</span>
       <span id="teleTxt">CPU 0%</span>
     </div>
-  </header>
-  <nav id="tabs">
-    <button class="active" data-tab="control"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h7M13 4.5h1M2 11.5h1M7 11.5h7"/><circle cx="11" cy="4.5" r="2"/><circle cx="5" cy="11.5" r="2"/></svg>Steuerung</button>
-    <button data-tab="auto"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>Zeitpläne</button>
-    <button data-tab="live"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h3l2-5 3 10 2-5h3"/></svg>Live-Regeln</button>
-    <button data-tab="settings"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l1.6.3.5 1.7 1.2.7 1.7-.5 1.1 1.3-.8 1.6v1.4l.8 1.6-1.1 1.3-1.7-.5-1.2.7-.5 1.7L8 14.2l-1.6-.3-.5-1.7-1.2-.7-1.7.5-1.1-1.3.8-1.6V7.700l-.8-1.6L3 4.800l1.700.5 1.200-.7.5-1.700z"/><circle cx="8" cy="8" r="2.200"/></svg>Einstellungen</button>
-    <button data-tab="system"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="2.500" width="12.400" height="8.500" rx="1.500"/><path d="M5.500 14h5M8 11v3"/></svg>System</button>
-  </nav>
   </div>
   <main>
 
   <section id="tab-control" class="panel active">
-    <div class="col">
-      <div class="card">
-        <h2>Schnellsteuerung</h2>
-        <div class="row">
-          <button id="liveBtn" class="grow">Live-Erkennung</button>
-          <button id="alertBtn">Alarm</button>
-        </div>
-        <div class="row" style="justify-content:space-between;margin-top:12px"><span class="muted">Helligkeit</span><b id="briVal">65%</b></div>
-        <input type="range" id="briSlider" min="5" max="100" value="65">
-        <div class="row" style="margin-top:10px">
-          <button class="grow" id="allOn">Alles an</button>
-          <button class="grow" id="allOff">Alles aus</button>
-        </div>
-      </div>
-      <div class="card">
-        <h2>Timer</h2>
-        <div class="row">
-          <input type="text" id="timerPrefix" class="grow" placeholder="Text vor der Zeit">
-          <input type="number" id="timerMins" min="1" max="1440" style="width:70px">
-          <span class="muted">Min</span>
-        </div>
-        <div class="tags" style="margin-top:8px" id="timerChips"></div>
-        <div class="row">
-          <button class="primary grow" id="timerStart">Starten</button>
-          <button id="timerStop">Stopp</button>
-        </div>
-        <div id="timerBox" hidden>
-          <div class="row" style="justify-content:space-between;margin-top:10px"><span class="muted">Restzeit</span><b id="timerLeft">00:00</b></div>
-          <div class="bar"><div id="timerBar"></div></div>
-        </div>
-      </div>
-      <div class="card">
-        <h2>Protokoll</h2>
-        <div id="logBox" class="log"></div>
+    <div class="card wide shown">
+      <div class="preview"><div class="screen" id="screen"><img id="preview" alt="Vorschau"></div></div>
+      <div class="controls">
+        <div class="state"><b id="activeTitle"></b><div class="preview-meta"><span id="metaMode"></span><span id="metaSize"></span></div></div>
+        <label class="bright"><span class="muted">Helligkeit</span><input type="range" id="briSlider" min="5" max="100" value="65"><b id="briVal">65%</b></label>
+        <button id="liveBtn">Live-Erkennung</button>
+        <button id="alertBtn">Alarm</button>
+        <button id="allOn">Alles an</button>
+        <button id="allOff">Alles aus</button>
       </div>
     </div>
     <div class="col">
-      <div class="card">
-        <div class="row" style="justify-content:space-between"><h2 style="margin:0">Anzeige</h2><span id="activeTitle" class="muted"></span></div>
-        <div class="preview" style="margin-top:8px"><div class="screen" id="screen"><img id="preview" alt="Vorschau"></div></div>
-        <div class="preview-meta"><span id="metaMode"></span><span id="metaSize"></span></div>
-      </div>
       <div class="card">
         <h2>Text und Animation</h2>
         <div class="row">
@@ -268,6 +242,29 @@ nav svg { display: none; }
         <input type="text" id="presetSearch" class="w" placeholder="Suchen" style="margin-top:10px">
         <div class="tags" id="catTabs" style="margin-top:8px"></div>
         <div class="presets" id="presetGrid"></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h2>Timer</h2>
+        <div class="row">
+          <input type="text" id="timerPrefix" class="grow" placeholder="Text vor der Zeit">
+          <input type="number" id="timerMins" min="1" max="1440" style="width:70px">
+          <span class="muted">Min</span>
+        </div>
+        <div class="tags" style="margin-top:8px" id="timerChips"></div>
+        <div class="row">
+          <button class="primary grow" id="timerStart">Starten</button>
+          <button id="timerStop">Stopp</button>
+        </div>
+        <div id="timerBox" hidden>
+          <div class="row" style="justify-content:space-between;margin-top:10px"><span class="muted">Restzeit</span><b id="timerLeft">00:00</b></div>
+          <div class="bar"><div id="timerBar"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Protokoll</h2>
+        <div id="logBox" class="log"></div>
       </div>
     </div>
   </section>
@@ -975,7 +972,7 @@ const THEMES = [["auto", "System"], ["dunkel", "Dunkel"], ["hell", "Hell"], ["ke
 const OLD_THEMES = {light: 'hell', dark: 'dunkel'};
 const systemDark = matchMedia('(prefers-color-scheme: dark)');
 const lookOf = id => id === 'auto' ? (systemDark.matches ? 'dunkel' : 'hell') : OLD_THEMES[id] || id;
-$('themeTiles').innerHTML = THEMES.map(([id, name]) => `<button type="button" class="theme" data-id="${id}"><span class="mini" data-look="${lookOf(id)}"><span class="bars"><i></i><i></i><i></i></span><span class="sheet"><span></span></span></span><span class="name">${name}</span></button>`).join('');
+$('themeTiles').innerHTML = THEMES.map(([id, name]) => `<button type="button" class="theme" data-id="${id}" data-look="${lookOf(id)}"><span class="name">${name}</span></button>`).join('');
 function pick(key, value) {
   const el = document.querySelector(`[data-k="${key}"]`);
   el.value = value;
@@ -984,7 +981,7 @@ function pick(key, value) {
 $('themeTiles').onclick = e => { const b = e.target.closest('.theme'); if (b) pick('ui.theme', b.dataset.id); };
 
 systemDark.addEventListener('change', () => {
-  $('themeTiles').querySelector('[data-id=auto] .mini').dataset.look = lookOf('auto');
+  $('themeTiles').querySelector('[data-id=auto]').dataset.look = lookOf('auto');
   if (S && !dirty) applyTheme(S.settings.ui);
 });
 
@@ -993,15 +990,16 @@ function applyTheme(ui) {
   setLang(ui.language || 'auto');
   root.dataset.look = lookOf(ui.theme);
   root.style.removeProperty('--accent');
-  root.dataset.theme = getComputedStyle(root.querySelector(`.mini[data-look="${root.dataset.look}"]`)).colorScheme;
+  root.dataset.theme = getComputedStyle(root.querySelector(`.theme[data-look="${root.dataset.look}"]`)).colorScheme;
   if (ui.own_accent) root.style.setProperty('--accent', ui.accent);
   const accent = getComputedStyle(root).getPropertyValue('--accent').trim();
   const c = accent.slice(1), lum = (parseInt(c.slice(0, 2), 16) * 299 + parseInt(c.slice(2, 4), 16) * 587 + parseInt(c.slice(4, 6), 16) * 114) / 1000;
   root.style.setProperty('--accent-text', lum > 140 ? '#1e130c' : '#ffffff');
-  root.style.setProperty('--root-accent', accent);
   document.querySelectorAll('.theme').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === (OLD_THEMES[ui.theme] || ui.theme)));
   try { localStorage.setItem('led_look', JSON.stringify({look: root.dataset.look, theme: root.dataset.theme})); } catch (e) {}
-  $('brand').textContent = ui.title || 'LED Studio';
+  const [name, ...rest] = (ui.title || 'LED Studio').split(' '), em = document.createElement('em');
+  em.textContent = rest.join(' ');
+  $('brand').replaceChildren(name, rest.length ? ' ' : '', em);
   document.title = ui.title || 'LED Studio';
 }
 
@@ -1265,7 +1263,7 @@ function render() {
     fillSelects();
     setVal('timerPrefix', s.timer.prefix); setVal('timerMins', s.timer.default_minutes);
   }
-  setVal('briSlider', s.display.brightness); $('briVal').textContent = $('briSlider').value + '%';
+  setVal('briSlider', s.display.brightness); showBri();
   if (!textDirty) setVal('manualText', s.appearance.manual_text);
   setVal('customColor', s.appearance.color);
   setVal('animSelect', s.appearance.anim_mode); setVal('iconSelect', s.appearance.icon);
@@ -1331,7 +1329,8 @@ $('liveBtn').onclick = () => act('toggle_live');
 $('alertBtn').onclick = () => act('alert', {text: $('manualText').value.trim()});
 $('allOn').onclick = () => act('power', {state: true});
 $('allOff').onclick = () => act('power', {state: false});
-$('briSlider').oninput = () => $('briVal').textContent = $('briSlider').value + '%';
+const showBri = () => { $('briVal').textContent = $('briSlider').value + ' %'; $('briSlider').style.setProperty('--v', ($('briSlider').value - 5) / 95); };
+$('briSlider').oninput = showBri;
 $('briSlider').onchange = () => act('set_brightness', {value: +$('briSlider').value});
 $('customColor').onchange = e => act('set_color', {color: e.target.value});
 $('timerStart').onclick = () => act('start_timer', {minutes: +$('timerMins').value, prefix: $('timerPrefix').value.trim()});

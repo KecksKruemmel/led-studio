@@ -255,7 +255,7 @@ class AppTests(unittest.TestCase):
             for _ in range(3):
                 worker.queue_latest(worker.connect, "AA:BB:CC:DD:EE:FF")
                 deadline = time.time() + 5
-                while (worker.pending_task or worker.busy or not worker.last_error) and time.time() < deadline:
+                while (worker.pending or worker.busy or not worker.last_error) and time.time() < deadline:
                     time.sleep(0.01)
                 time.sleep(0.05)
         self.assertEqual(len(made), 3)
@@ -323,6 +323,141 @@ class AppTests(unittest.TestCase):
         self.app.apply_night_mode(hour=12)
         self.assertFalse(self.app.night_dimmed)
 
+    def wall_jobs(self):
+        jobs = []
+        while not self.app.wall_light.jobs.empty():
+            jobs.append(self.app.wall_light.jobs.get())
+        return jobs
+
+    def test_queue_keeps_each_kind_of_command(self):
+        worker = self.app.display_worker
+        worker.queue_latest(worker.send_cmd, "send_text", "ALT")
+        worker.queue_latest(worker.send_cmd, "send_text", "NEU")
+        worker.queue_latest(worker.send_cmd, "set_brightness", 15)
+        worker.queue_latest(worker.send_cmd, "set_power", True)
+        worker.queue_latest(worker.connect, "AA:BB:CC:DD:EE:FF")
+        got = [worker.next_task()[1] for _ in range(4)]
+        self.assertEqual(got, [("AA:BB:CC:DD:EE:FF",), ("set_power", True), ("set_brightness", 15), ("send_text", "NEU")])
+        self.assertFalse(worker.event.is_set())
+        self.assertIsNone(worker.next_task())
+
+    def test_power_off_discards_waiting_text(self):
+        worker = self.app.display_worker
+        worker.queue_latest(worker.send_cmd, "send_text", "ALT")
+        worker.queue_latest(worker.send_cmd, "set_power", False)
+        self.assertEqual(list(worker.pending), ["power"])
+
+    def test_power_off_stays_off_until_on(self):
+        sent = self.capture_sends()
+        self.act(action="power", state=False)
+        sent.clear()
+        self.wall_jobs()
+        self.act(action="set_text", text="SPAETER", color="#123456")
+        self.act(action="set_color", color="#654321")
+        self.assertEqual((sent, self.wall_jobs()), ([], []))
+        self.act(action="power", state=True)
+        self.assertEqual([a[0] for a, _ in sent], ["set_power", "send_text"])
+        self.assertIn("SPAETER", sent[1][0][1])
+        self.assertEqual([kind for kind, _ in self.wall_jobs()], ["power", "color"])
+
+    def test_reconnect_keeps_power_off(self):
+        sent = self.capture_sends()
+        self.act(action="power", state=False)
+        sent.clear()
+        self.app.on_display_state(True, "AA:BB:CC:DD:EE:FF", "Test")
+        self.assertEqual([a for a, _ in sent], [("set_power", False)])
+
+    def test_wall_light_stays_off_at_night(self):
+        self.capture_sends()
+        self.app.store.data["smart_features"]["night_wall_off"] = True
+        self.app.apply_night_mode(hour=23)
+        self.assertEqual(self.wall_jobs(), [("power", False)])
+        self.act(action="set_text", text="NACHT", color="#123456")
+        self.assertEqual(self.wall_jobs(), [])
+        self.app.apply_night_mode(hour=12)
+        self.assertEqual([kind for kind, _ in self.wall_jobs()], ["power", "color"])
+
+    def test_wall_light_ignores_morning_when_powered_off(self):
+        self.capture_sends()
+        self.app.store.data["smart_features"]["night_wall_off"] = True
+        self.app.apply_night_mode(hour=23)
+        self.act(action="power", state=False)
+        self.wall_jobs()
+        self.app.apply_night_mode(hour=12)
+        self.assertEqual(self.wall_jobs(), [("power", False)])
+
+    def test_stop_timer_leaves_no_countdown_on_the_sign(self):
+        self.act(action="start_timer", minutes=5)
+        self.app.live_tick()
+        self.act(action="stop_timer")
+        self.assertTrue(self.app.store.data["live_activity"]["enabled"])
+
+        self.act(action="set_text", text="HALLO")
+        self.app.store.data["timer"]["after"] = "keep"
+        self.act(action="start_timer", minutes=5)
+        self.app.live_tick()
+        self.act(action="stop_timer")
+        self.assertFalse(self.app.store.data["live_activity"]["enabled"])
+        self.assertEqual(self.app.last_output[0], "HALLO")
+
+    def test_stop_without_timer_changes_nothing(self):
+        self.act(action="set_text", text="HALLO")
+        self.act(action="stop_timer")
+        self.assertFalse(self.app.store.data["live_activity"]["enabled"])
+
+    def test_disabling_running_schedule_ends_it(self):
+        plan = {"id": "a", "name": "Test", "preset": "Schlafen", "start": "00:00", "end": "23:59", "enabled": True}
+        with mock.patch.object(ls.time, "localtime", return_value=at(0, 12, 0)):
+            self.act(action="save_schedule", **plan)
+            self.assertEqual(self.app.active_schedule, "a")
+            self.assertFalse(self.app.store.data["live_activity"]["enabled"])
+            self.act(action="save_schedule", **{**plan, "preset": "Lernen"})
+            self.assertEqual(self.app.store.data["appearance"]["manual_text"], "LERNEN | RUHE")
+            self.act(action="save_schedule", **{**plan, "enabled": False})
+        self.assertIsNone(self.app.active_schedule)
+        self.assertTrue(self.app.store.data["live_activity"]["enabled"])
+
+    def test_color_change_does_not_hide_live_text(self):
+        self.app.store.data["live_activity"].update(enabled=True, fallback_text="FEST")
+        self.app.live_tick()
+        self.act(action="set_color", color="#00ff00")
+        self.app.live_tick()
+        self.assertEqual(self.app.last_output[0], "FEST")
+
+    def test_text_set_during_alert_survives(self):
+        self.app.store.data["alert"].update(flashes=1, interval=0)
+        self.act(action="set_text", text="ALT")
+        real = self.app.send_unified_output
+
+        def send(text, color):
+            real(text, color)
+            if text == "ALARM":
+                self.act(action="set_text", text="NEU")
+
+        self.app.send_unified_output = send
+        self.app.trigger_alert_flash("ALARM")
+        deadline = time.time() + 5
+        while (self.app.alert_running or self.app.last_output[0] != "NEU") and time.time() < deadline:
+            time.sleep(0.01)
+        self.assertEqual(self.app.last_output[0], "NEU")
+
+    def test_live_stops_playlist(self):
+        for action in ({"action": "set_live", "state": True}, {"action": "toggle_live"}):
+            self.act(action="save_playlist", enabled=True, interval=5, labels=["Schlafen", "Komm rein"])
+            self.app.handle_action(action)
+            self.app.playlist_tick(now=1e12)
+            self.assertTrue(self.app.store.data["live_activity"]["enabled"])
+
+    def test_schedule_pauses_playlist(self):
+        self.act(action="save_playlist", enabled=True, interval=5, labels=["Komm rein"])
+        self.app.store.data["schedules"] = [{"id": "a", "name": "x", "preset": "Schlafen", "start": "07:00", "end": "08:00", "days": [0]}]
+        self.app.check_schedules(at(0, 7, 30))
+        self.app.playlist_tick(now=1e12)
+        self.assertEqual(self.app.store.data["appearance"]["manual_text"], "SCHLAFE | BITTE RUHE")
+        self.app.check_schedules(at(0, 9, 0))
+        self.app.playlist_tick(now=1e12)
+        self.assertEqual(self.app.store.data["appearance"]["manual_text"], "TUER OFFEN | KOMM REIN")
+
 
 class HttpTests(unittest.TestCase):
     @classmethod
@@ -377,6 +512,17 @@ class HttpTests(unittest.TestCase):
             self.assertEqual(self.call("/api/health")[0], 200)
         finally:
             self.app.handle_action({"action": "set_token", "clear": True})
+
+    def test_foreign_pages_are_rejected(self):
+        host = self.base.removeprefix("http://")
+        body = {"action": "set_live", "state": False}
+        for bad in ({"Origin": "https://evil.example"}, {"Origin": "null"}, {"Referer": "https://evil.example/x"}):
+            self.assertEqual(self.call("/api/action", body, bad)[0], 403, bad)
+            self.assertEqual(self.call("/text/HALLO", headers=bad)[0], 403, bad)
+            self.assertEqual(self.call("/", headers=bad)[0], 200, bad)
+        for good in ({}, {"Origin": self.base}, {"Referer": self.base + "/"}, {"Host": "Schild.Tail.ts.net", "Origin": "https://schild.tail.ts.net"}, {"Host": host, "Referer": self.base + "/#text"}):
+            self.assertEqual(self.call("/api/action", body, good)[0], 200, good)
+            self.assertEqual(self.call("/api/state", headers=good)[0], 200, good)
 
     def test_pc_status_and_oversized_body(self):
         self.call("/api/pc_status", {"active": True, "text": "ON AIR", "color": "javascript:x", "source": "OBS"})

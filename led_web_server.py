@@ -48,7 +48,7 @@ DATA_DIR = os.environ.get("LED_DATA_DIR", BASE_DIR)
 SETTINGS_FILE = os.path.join(DATA_DIR, "led_settings.json")
 WEB_DIR = os.path.join(BASE_DIR, "web")
 LOG_FILE = os.path.join(DATA_DIR, "led_studio.log")
-VERSION = "2.3"
+VERSION = "2.4"
 LANGUAGES = ["de", "en", "fr", "es", "pl", "tr"]
 
 ANIM_MODES = {
@@ -937,24 +937,32 @@ class DisplayWorker(threading.Thread):
         self.connected_mac = ""
         self.connected_name = ""
         self.lock = threading.Lock()
-        self.pending_task = None
+        self.pending = {}
         self.event = threading.Event()
         self.busy = False
         self.last_error = ""
         self.device_size = None
 
     def queue_latest(self, fn, *args, **kwargs):
+        kind = {"set_power": "power", "set_brightness": "brightness"}.get(args[0], "content") if fn == self.send_cmd else "link"
         with self.lock:
-            self.pending_task = (fn, args, kwargs)
-        self.event.set()
+            self.pending[kind] = (fn, args, kwargs)
+            if args == ("set_power", False):
+                self.pending.pop("content", None)
+            self.event.set()
+
+    def next_task(self):
+        with self.lock:
+            kind = next((k for k in ("link", "power", "brightness", "content") if k in self.pending), None)
+            task = self.pending.pop(kind, None)
+            if not self.pending:
+                self.event.clear()
+            return task
 
     def run(self):
         while True:
             self.event.wait()
-            with self.lock:
-                task = self.pending_task
-                self.pending_task = None
-                self.event.clear()
+            task = self.next_task()
             if task:
                 fn, args, kwargs = task
                 self.busy = True
@@ -1205,6 +1213,7 @@ class LedWebServerApp:
         self.next_reconnect = 0.0
 
         self.active_schedule = None
+        self.schedule_shown = False
         self.playlist_idx = 0
         self.playlist_next = 0.0
 
@@ -1281,6 +1290,8 @@ class LedWebServerApp:
                 self.log(f"Displaygröße erkannt: {size[0]} x {size[1]}", "ok")
             self.store.save()
             self.last_sig = None
+            if not self.powered:
+                self.display_worker.queue_latest(self.display_worker.send_cmd, "set_power", False)
             if self.last_output and self.countdown_end <= 0 and not self.store.data["live_activity"].get("enabled"):
                 self.send_unified_output(*self.last_output)
 
@@ -1379,6 +1390,11 @@ class LedWebServerApp:
             with open(path, "rb") as f:
                 return text, f.read(), "image/gif"
 
+    def show_wall_color(self, color_hex, force=False):
+        night_off = self.night_dimmed and self.store.data["smart_features"].get("night_wall_off")
+        if self.powered and not night_off:
+            self.wall_light.set_color(color_hex, force=force)
+
     def send_unified_output(self, raw_text, color_hex):
         acfg = self.store.data["appearance"]
         dcfg = self.store.data["display"]
@@ -1389,11 +1405,12 @@ class LedWebServerApp:
         self.last_output = (raw_text, color_hex)
         resolved_text = self.display_text(raw_text)
         self.active_display_text = f"{resolved_text} ({color_hex})"
-        self.wall_light.set_color(color_hex)
+        self.show_wall_color(color_hex)
+        reachable = self.connected and self.powered
 
         gif_kw = {"resize_method": ResizeMethod.FIT} if ResizeMethod else {}
         if mode == "audio_beat":
-            if self.connected:
+            if reachable:
                 data = CompactRenderer.build_audio_gif(w, h, color_hex).hex()
                 self.display_worker.queue_latest(self.display_worker.send_cmd, "send_image_hex", data, ".gif", **gif_kw)
             return
@@ -1416,7 +1433,7 @@ class LedWebServerApp:
                 gif_bytes = f.read()
             self.set_preview(gif_bytes, "image/gif")
 
-        if not self.connected:
+        if not reachable:
             return
 
         if mode == "hw_clock":
@@ -1478,9 +1495,11 @@ class LedWebServerApp:
             self.night_dimmed = is_night
             self.display_worker.queue_latest(self.display_worker.send_cmd, "set_brightness", self.current_brightness())
             if sm.get("night_wall_off"):
-                self.wall_light.set_power(not is_night)
+                self.wall_light.set_power(self.powered and not is_night)
                 if not is_night:
                     self.last_sig = None
+                    if self.last_output:
+                        self.show_wall_color(self.last_output[1])
 
     def live_loop(self):
         while self.running:
@@ -1571,12 +1590,14 @@ class LedWebServerApp:
                 return
             previous = self.active_schedule
             self.active_schedule = sid
+            self.schedule_shown = False
             if active:
                 idx = self.find_preset(active.get("preset"))
                 if idx is None:
                     self.log(f"Zeitplan '{active.get('name')}': Preset '{active.get('preset')}' fehlt", "err")
                     return
                 self.log(f"Zeitplan '{active.get('name')}' startet", "ok")
+                self.schedule_shown = True
                 self.apply_preset_obj(self.store.data["door_presets"][idx])
             elif previous:
                 self.log("Zeitplan beendet, Live Erkennung wieder an", "ok")
@@ -1595,7 +1616,7 @@ class LedWebServerApp:
     def playlist_tick(self, now=None):
         pl = self.store.data.get("playlist", {})
         now = time.time() if now is None else now
-        if not pl.get("enabled") or not pl.get("labels") or self.countdown_end > 0 or now < self.playlist_next:
+        if not pl.get("enabled") or not pl.get("labels") or self.schedule_shown or self.countdown_end > 0 or now < self.playlist_next:
             return
         labels = pl["labels"]
         self.playlist_next = now + clamp_int(pl.get("interval"), 5, 3600, 20)
@@ -1641,11 +1662,18 @@ class LedWebServerApp:
         self.powered = True
         self.display_worker.queue_latest(self.display_worker.send_cmd, "set_power", True)
         self.wall_light.set_power(True)
+        if self.last_output:
+            self.send_unified_output(*self.last_output)
 
     def all_off(self):
         self.powered = False
         self.display_worker.queue_latest(self.display_worker.send_cmd, "set_power", False)
         self.wall_light.set_power(False)
+
+    def send_manual_text(self):
+        acfg = self.store.data["appearance"]
+        self.send_unified_output(acfg.get("manual_text", "ONLINE"), acfg.get("color", "#ff8a3d"))
+        self.last_sig = None
 
     def trigger_alert_flash(self, alert_text=None):
         acfg = self.store.data["alert"]
@@ -1656,14 +1684,11 @@ class LedWebServerApp:
         def _flash():
             self.alert_running = True
             try:
-                orig_txt = self.store.data["appearance"].get("manual_text", "ONLINE")
-                orig_col = self.store.data["appearance"].get("color", "#ff8a3d")
                 self.log(f"Alarm Blinken: {alert_text}", "ok")
                 for i in range(acfg["flashes"]):
                     self.send_unified_output(alert_text, acfg["color_a"] if i % 2 == 0 else acfg["color_b"])
                     time.sleep(acfg["interval"])
-                self.last_sig = None
-                self.send_unified_output(orig_txt, orig_col)
+                self.send_manual_text()
             finally:
                 self.alert_running = False
 
@@ -1746,12 +1771,16 @@ class LedWebServerApp:
 
         if act == "toggle_live":
             d["live_activity"]["enabled"] = not d["live_activity"].get("enabled", True)
+            if d["live_activity"]["enabled"]:
+                self._manual_override()
             self.store.save()
             self.last_sig = None
             return {"ok": True}
 
         if act == "set_live":
             d["live_activity"]["enabled"] = bool(data.get("state"))
+            if d["live_activity"]["enabled"]:
+                self._manual_override()
             self.store.save()
             self.last_sig = None
             return {"ok": True}
@@ -1771,8 +1800,8 @@ class LedWebServerApp:
             hex_col = clean_hex(data.get("color"))
             d["appearance"]["color"] = hex_col
             self.store.save()
-            self.wall_light.set_color(hex_col, force=True)
-            self.send_unified_output(d["appearance"].get("manual_text", "ONLINE"), hex_col)
+            self.show_wall_color(hex_col, force=True)
+            self.send_manual_text()
             return {"ok": True}
 
         if act == "set_text":
@@ -1794,8 +1823,7 @@ class LedWebServerApp:
             d["appearance"]["anim_mode"] = mode if mode in ANIM_MODES.values() else "hw_scroll"
             d["appearance"]["icon"] = icon if icon in PIXEL_ICONS else "Keine"
             self.store.save()
-            self.last_sig = None
-            self.send_unified_output(d["appearance"].get("manual_text", "ONLINE"), d["appearance"].get("color", "#ff8a3d"))
+            self.send_manual_text()
             return {"ok": True}
 
         if act == "start_timer":
@@ -1811,9 +1839,15 @@ class LedWebServerApp:
             return {"ok": True}
 
         if act == "stop_timer":
+            running = self.countdown_end > 0
             self.countdown_end = 0.0
             self.last_sig = None
             self.log("Tuer Timer gestoppt.")
+            if running and d["timer"].get("after") == "live":
+                d["live_activity"]["enabled"] = True
+                self.store.save()
+            elif running:
+                self.send_manual_text()
             return {"ok": True}
 
         if act == "alert":
@@ -1932,7 +1966,8 @@ class LedWebServerApp:
             else:
                 scheds.append(entry)
             self.store.save()
-            self.active_schedule = None
+            if self.active_schedule == entry["id"] and schedule_active(entry):
+                self.active_schedule = None
             self.check_schedules()
             return {"ok": True}
 
@@ -1950,6 +1985,7 @@ class LedWebServerApp:
             pl["enabled"] = bool(data.get("enabled", False)) and bool(pl["labels"])
             if pl["enabled"]:
                 d["live_activity"]["enabled"] = False
+                self.schedule_shown = False
             self.playlist_idx = 0
             self.playlist_next = 0.0
             self.store.save()
@@ -2113,6 +2149,10 @@ def make_handler(app):
             time.sleep(0.5)
             return False
 
+        def _foreign(self):
+            source = self.headers.get("Origin") or self.headers.get("Referer")
+            return bool(source) and urlparse(source).netloc.lower() != self.headers.get("Host", "").lower()
+
         def do_GET(self):
             try:
                 self._get()
@@ -2146,6 +2186,10 @@ def make_handler(app):
 
             if path == "api/health":
                 self._send_json({"status": "ok", "version": VERSION, "auth": bool(app.store.data["security"].get("api_token"))})
+                return
+
+            if self._foreign():
+                self._send_json({"error": "forbidden"}, 403)
                 return
 
             if not self._authorized(query):
@@ -2198,6 +2242,9 @@ def make_handler(app):
 
         def _post(self):
             parsed = urlparse(self.path)
+            if self._foreign():
+                self._send_json({"error": "forbidden"}, 403)
+                return
             if not self._authorized(parse_qs(parsed.query)):
                 self._send_json({"error": "unauthorized"}, 401)
                 return

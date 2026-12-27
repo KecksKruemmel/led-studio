@@ -180,7 +180,7 @@ rest_command:
 
 ### Zugriffsschutz
 
-Ohne Token kann jeder im Netzwerk die Anzeige steuern. Unter **System** lässt sich ein Token erzeugen. Danach erwartet der Server ihn bei jedem Aufruf als Header `X-Token: <token>`, als `Authorization: Bearer <token>` oder als `?token=<token>`. Nur die Seite selbst und `/api/health` bleiben offen.
+Ohne Token kann jeder im Netzwerk die Anzeige steuern. Unter **System** lässt sich ein Token erzeugen. Danach erwartet der Server ihn bei jedem Aufruf als Header `X-Token: <token>`, als `Authorization: Bearer <token>` oder als `?token=<token>`. Nur die Seite selbst und `/api/health` bleiben offen. Aufrufe, die eine fremde Webseite im Browser auslöst (`Origin` oder `Referer` passt nicht zum Host), lehnt der Server immer ab.
 
 ## Konfiguration
 
